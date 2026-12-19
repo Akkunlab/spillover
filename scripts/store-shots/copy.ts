@@ -61,3 +61,16 @@ export const VIDEO_COPY: Record<Lang, Record<VideoLine, string>> = {
     tagline: '無料の Chrome 拡張機能',
   },
 }
+
+export type Part = string | [text: string, step: number]
+
+export const VIDEO_STEPS: Record<Lang, Record<'layouts' | 'presets', Part[]>> = {
+  en: {
+    layouts: [['Two', 0], ', ', ['three', 1], ' or ', ['four', 2], ' monitors'],
+    presets: [['Subtle', 0], ', ', ['Recommended', 1], ' or ', ['Vivid', 2]],
+  },
+  ja: {
+    layouts: [['2 枚でも', 0], ' ', ['3 枚でも', 1], ' ', ['4 枚でも', 2]],
+    presets: [['控えめ', 0], '・', ['おすすめ', 1], '・', ['鮮やか', 2]],
+  },
+}

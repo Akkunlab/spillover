@@ -7,7 +7,7 @@ import {
   type PresetKey,
   type Settings,
 } from '../../src/shared/settings'
-import { type Caption, LAYOUT_COPY, type Lang, VIDEO_COPY } from '../store-shots/copy'
+import { type Lang, type Part, VIDEO_COPY, VIDEO_STEPS } from '../store-shots/copy'
 import {
   averageColor,
   type Context,
@@ -22,32 +22,24 @@ import {
 } from '../store-shots/render'
 import { renderScene, SCENE_H, SCENE_W } from '../store-shots/scenes'
 
-type Messages = Record<string, { message: string }>
-
-declare const MESSAGES: Record<Lang, Messages>
-
 const FPS = 30
 const COLUMNS = 256
 const MAIN: Rect = { x: 0, y: 0, w: SCENE_W, h: SCENE_H }
 const OFFSETS = [-1, 1, 2]
 const CUE_FADE = 0.12
-const HOOK = 2.4
-const LIGHTS_ON: [number, number] = [0.85, 1.1]
-const FULLSCREEN: [number, number] = [0.4, 0.72]
-const MONTAGE = 0.9
-const STEP = 1.2
-const END = 2.3
+const BPM = 120
+const BEAT = 60 / BPM
+const DROP = 3 * BEAT
+const HOOK = DROP + 4 * BEAT
+const FULLSCREEN: [number, number] = [0.45, 0.95]
+const LIGHTS_ON: [number, number] = [DROP, DROP + 0.25]
+const MONTAGE = 2 * BEAT
+const STEPS = [2, 2, 4].map((beats) => beats * BEAT)
+const END = 7 * BEAT
 const DESK_Y = 798
-
-const PRESET_MESSAGE: Record<PresetKey, string> = {
-  subtle: 'presetSubtle',
-  recommended: 'presetRecommended',
-  vivid: 'presetVivid',
-}
 
 const query = new URLSearchParams(location.search)
 const lang: Lang = query.get('lang') === 'ja' ? 'ja' : 'en'
-const message = (key: string): string => MESSAGES[lang][key]?.message ?? ''
 
 const ease = (x: number): number => {
   const t = Math.min(1, Math.max(0, x))
@@ -205,6 +197,7 @@ interface Camera {
 interface Cut {
   from: number
   to: number
+  step: number
   layout: Layout
   preset: PresetKey
   paint: Paint
@@ -215,7 +208,7 @@ interface Cut {
 interface Cue {
   from: number
   to: number
-  caption: Caption
+  parts: Part[]
 }
 
 const always = (): number => 1
@@ -237,29 +230,51 @@ const MONTAGE_PAINTS: Paint[] = [
 
 const LAYOUT_ORDER: Layout[] = ['two', 'three', 'four']
 
-const timeline = (): { cuts: Cut[]; cues: Cue[]; length: number } => {
+interface Timeline {
+  cuts: Cut[]
+  cues: Cue[]
+  sections: number[]
+  end: number
+  length: number
+}
+
+const timeline = (): Timeline => {
   const cuts: Cut[] = []
   const cues: Cue[] = []
+  const sections: number[] = []
   let at = 0
-  const add = (length: number, cut: Omit<Cut, 'from' | 'to'>): void => {
-    cuts.push({ ...cut, from: at, to: at + length })
+  const add = (length: number, cut: Omit<Cut, 'from' | 'to' | 'step'>, step = -1): void => {
+    cuts.push({ ...cut, from: at, to: at + length, step })
     at += length
   }
+  const stepped = (
+    parts: Part[],
+    cut: (i: number, from: number) => Omit<Cut, 'from' | 'to' | 'step'>,
+  ) => {
+    sections.push(at)
+    const total = STEPS.reduce((sum, length) => sum + length, 0)
+    cues.push({ from: at, to: at + total, parts })
+    let offset = 0
+    STEPS.forEach((length, i) => {
+      add(length, cut(i, offset), i)
+      offset += length
+    })
+  }
   const copy = VIDEO_COPY[lang]
-  const swap = LIGHTS_ON[0] + 0.1
   cues.push(
-    { from: 0, to: swap, caption: [copy.intro, ''] },
-    { from: swap, to: HOOK, caption: [copy.spill, ''] },
+    { from: 0, to: DROP, parts: [copy.intro] },
+    { from: DROP, to: HOOK, parts: [copy.spill] },
   )
   add(HOOK, {
     layout: 'hero',
     preset: 'recommended',
     paint: (ctx, t) =>
       windowed(ctx, t, (target) => crop(target, dusk, 1.2, 0.25 + 0.25 * ease(t / HOOK), 0.45)),
-    camera: (t) => ({ scale: 1.24 - 0.24 * ramp(t, LIGHTS_ON[0], 2.2), x: 0 }),
+    camera: (t) => ({ scale: 1.24 - 0.24 * ramp(t, DROP, DROP + 1.6), x: 0 }),
     lights: (t) => ramp(t, ...LIGHTS_ON),
   })
-  cues.push({ from: at, to: at + MONTAGE * MONTAGE_PAINTS.length, caption: [copy.follow, ''] })
+  sections.push(at)
+  cues.push({ from: at, to: at + MONTAGE * MONTAGE_PAINTS.length, parts: [copy.follow] })
   MONTAGE_PAINTS.forEach((paint, i) => {
     add(MONTAGE, {
       layout: 'hero',
@@ -269,29 +284,22 @@ const timeline = (): { cuts: Cut[]; cues: Cue[]; length: number } => {
       lights: always,
     })
   })
-  LAYOUT_ORDER.forEach((layout, i) => {
-    const caption = LAYOUT_COPY[lang][i]
-    if (caption) cues.push({ from: at, to: at + STEP, caption })
-    add(STEP, {
-      layout,
-      preset: 'recommended',
-      paint: (ctx, t) => crop(ctx, city, 1.25, 0.1 + (0.5 * (i * STEP + t)) / (STEP * 3), 0.6),
-      camera: push(i % 2 ? 1 : -1),
-      lights: always,
-    })
-  })
-  PRESET_KEYS.forEach((preset, i) => {
-    const name = PRESET_MESSAGE[preset]
-    cues.push({ from: at, to: at + STEP, caption: [message(name), message(`${name}Hint`)] })
-    add(STEP, {
-      layout: 'hero',
-      preset,
-      paint: (ctx, t) => crop(ctx, dusk, 1.2, 0.2 + (0.4 * (i * STEP + t)) / (STEP * 3), 0.45),
-      camera: push(i % 2 ? -1 : 1),
-      lights: always,
-    })
-  })
-  return { cuts, cues, length: at + END }
+  const span = STEPS.reduce((sum, length) => sum + length, 0)
+  stepped(VIDEO_STEPS[lang].layouts, (i, offset) => ({
+    layout: LAYOUT_ORDER[i] ?? 'three',
+    preset: 'recommended',
+    paint: (ctx, t) => crop(ctx, city, 1.25, 0.1 + (0.5 * (offset + t)) / span, 0.6),
+    camera: push(i % 2 ? 1 : -1),
+    lights: always,
+  }))
+  stepped(VIDEO_STEPS[lang].presets, (i, offset) => ({
+    layout: 'hero',
+    preset: PRESET_KEYS[i] ?? 'recommended',
+    paint: (ctx, t) => crop(ctx, dusk, 1.2, 0.2 + (0.4 * (offset + t)) / span, 0.45),
+    camera: push(i % 2 ? -1 : 1),
+    lights: always,
+  }))
+  return { cuts, cues, sections, end: at, length: at + END }
 }
 
 interface Screen {
@@ -361,9 +369,7 @@ const build = () => {
   const root = document.getElementById('root')
   if (!root) throw new Error('root missing')
   const camera = element('div', 'camera', element('div', 'desk'))
-  const title = element('h1', '')
-  const sub = element('p', '')
-  const caption = element('div', 'caption', title, sub)
+  const caption = element('h1', 'caption')
   const logo = document.createElement('img')
   logo.src = 'icon-128.png'
   const endTitle = element('div', 'end-title', logo, element('span', '', 'Spillover'))
@@ -372,7 +378,7 @@ const build = () => {
   const rigs = Object.fromEntries(
     (Object.keys(RIGS) as Layout[]).map((layout) => [layout, buildRig(camera, layout)]),
   ) as Record<Layout, Rig>
-  return { camera, caption, title, sub, end, endTitle, rigs }
+  return { camera, caption, end, endTitle, rigs }
 }
 
 const main = async () => {
@@ -380,12 +386,13 @@ const main = async () => {
   await document.fonts.ready
   document.documentElement.lang = lang
   const view = build()
-  const { cuts, cues, length } = timeline()
-  const endAt = cuts.at(-1)?.to ?? 0
+  const { cuts, cues, sections, end: endAt, length } = timeline()
   const video = new OffscreenCanvas(SCENE_W, SCENE_H)
   const videoCtx = context(video)
   let glows: Map<string, Glow> | null = null
   let shown: Rig | null = null
+  let shownCue: Cue | null = null
+  let spans: [HTMLElement, number][] = []
 
   const renderFrame = async (n: number): Promise<void> => {
     const t = n / FPS
@@ -443,15 +450,25 @@ const main = async () => {
     view.camera.style.transform = `translateX(${x}px) scale(${scale})`
 
     const cue = t < endAt ? cues.find((c) => t >= c.from && t < c.to) : undefined
+    if (cue && cue !== shownCue) {
+      spans = cue.parts.map((part) =>
+        typeof part === 'string'
+          ? [element('span', '', part), -1]
+          : [element('span', '', part[0]), part[1]],
+      )
+      view.caption.replaceChildren(...spans.map(([span]) => span))
+      shownCue = cue
+    }
     if (cue) {
       const fadeIn = cue.from === 0 ? 1 : ramp(t, cue.from, cue.from + CUE_FADE)
       const fadeOut = 1 - ramp(t, cue.to - CUE_FADE, cue.to)
-      const [title, sub] = cue.caption
-      view.title.textContent = title
-      view.sub.textContent = sub
-      view.sub.hidden = !sub
       view.caption.style.opacity = String(Math.min(fadeIn, fadeOut))
       view.caption.style.transform = `translateY(${(1 - fadeIn) * 14}px)`
+      const lit = ramp(local, 0, CUE_FADE)
+      for (const [span, step] of spans) {
+        const level = step < 0 ? 1 : step === cut.step ? lit : step === cut.step - 1 ? 1 - lit : 0
+        span.style.opacity = String(0.32 + 0.68 * level)
+      }
     } else {
       view.caption.style.opacity = '0'
     }
@@ -461,7 +478,12 @@ const main = async () => {
     await new Promise(requestAnimationFrame)
   }
 
-  return { renderFrame, frames: Math.round(FPS * length), fps: FPS }
+  return {
+    renderFrame,
+    frames: Math.round(FPS * length),
+    fps: FPS,
+    music: { bpm: BPM, drop: DROP, sections, end: endAt, length },
+  }
 }
 
 Object.assign(globalThis, { spillover: main() })

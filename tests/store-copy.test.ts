@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { COPY, LAYOUT_COPY, VIDEO_COPY } from '../scripts/store-shots/copy'
+import { COPY, LAYOUT_COPY, VIDEO_COPY, VIDEO_STEPS } from '../scripts/store-shots/copy'
 
 describe('store screenshot copy', () => {
   it('keeps punctuation out of Japanese headlines and labels', () => {
@@ -20,5 +20,14 @@ describe('store screenshot copy', () => {
     expect(Object.keys(COPY.ja)).toEqual(Object.keys(COPY.en))
     expect(LAYOUT_COPY.ja).toHaveLength(LAYOUT_COPY.en.length)
     expect(Object.keys(VIDEO_COPY.ja)).toEqual(Object.keys(VIDEO_COPY.en))
+  })
+
+  it('reads the stepped video captions exactly as the checked screenshot titles', () => {
+    const join = (parts: (string | [string, number])[]) =>
+      parts.map((part) => (typeof part === 'string' ? part : part[0])).join('')
+    for (const lang of ['en', 'ja'] as const) {
+      expect(join(VIDEO_STEPS[lang].layouts)).toBe(COPY[lang].layouts[0])
+      expect(join(VIDEO_STEPS[lang].presets)).toBe(COPY[lang].presets[0])
+    }
   })
 })

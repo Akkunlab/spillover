@@ -14,6 +14,7 @@ import { join, resolve } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
+import { renderMusic, SAMPLE_RATE, toWav } from './store-video/music.mjs'
 
 const OUT = resolve('release/video')
 const POSTER_AT = 2.3
@@ -42,12 +43,6 @@ const findChrome = () => {
 }
 
 const work = mkdtempSync(join(tmpdir(), 'spillover-video-'))
-const messages = Object.fromEntries(
-  ['en', 'ja'].map((lang) => [
-    lang,
-    JSON.parse(readFileSync(`_locales/${lang}/messages.json`, 'utf8')),
-  ]),
-)
 await build({
   entryPoints: ['scripts/store-video/video.ts'],
   outfile: join(work, 'video.js'),
@@ -55,7 +50,6 @@ await build({
   format: 'iife',
   target: 'chrome120',
   loader: { '.css': 'text' },
-  define: { MESSAGES: JSON.stringify(messages) },
   logLevel: 'warning',
 })
 copyFileSync('scripts/store-video/video.html', join(work, 'video.html'))
@@ -127,7 +121,9 @@ for (const lang of LANGS) {
     url: `${pathToFileURL(join(work, 'video.html'))}?${new URLSearchParams({ lang })}`,
   })
   while (!(await evaluate("typeof spillover !== 'undefined'"))) await sleep(100)
-  const { count, fps } = await evaluate('spillover.then((s) => ({ count: s.frames, fps: s.fps }))')
+  const { count, fps, music } = await evaluate(
+    'spillover.then((s) => ({ count: s.frames, fps: s.fps, music: s.music }))',
+  )
   if (preview) {
     const wanted = new Set(preview.map((t) => Math.round(t * fps)))
     for (let n = 0; n <= Math.max(...wanted); n++) {
@@ -148,6 +144,8 @@ for (const lang of LANGS) {
   }
   process.stdout.write('\n')
   const file = join(OUT, `spillover-${lang}.mp4`)
+  const audio = join(work, `music-${lang}.wav`)
+  writeFileSync(audio, toWav(renderMusic(music)))
   execFileSync(
     'ffmpeg',
     [
@@ -158,6 +156,17 @@ for (const lang of LANGS) {
       String(fps),
       '-i',
       join(frames, '%05d.png'),
+      '-i',
+      audio,
+      '-filter:a',
+      'loudnorm=I=-16:TP=-1.5:LRA=11',
+      '-c:a',
+      'aac',
+      '-b:a',
+      '192k',
+      '-ar',
+      String(SAMPLE_RATE),
+      '-shortest',
       '-c:v',
       'libx264',
       '-preset',
