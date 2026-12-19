@@ -47,6 +47,45 @@ export const DEFAULTS: Readonly<Settings> = {
   trimBars: false,
 }
 
+export type PresetKey = 'subtle' | 'recommended' | 'vivid'
+
+export const PRESETS: Readonly<Record<PresetKey, Readonly<Pick<Settings, RangeKey>>>> = {
+  subtle: {
+    reach: 1,
+    fade: 60,
+    blur: 8,
+    edgeWidth: 5,
+    brightness: 70,
+    saturation: 90,
+    smoothing: 60,
+  },
+  recommended: {
+    reach: DEFAULTS.reach,
+    fade: DEFAULTS.fade,
+    blur: DEFAULTS.blur,
+    edgeWidth: DEFAULTS.edgeWidth,
+    brightness: DEFAULTS.brightness,
+    saturation: DEFAULTS.saturation,
+    smoothing: DEFAULTS.smoothing,
+  },
+  vivid: {
+    reach: 3,
+    fade: 20,
+    blur: 5,
+    edgeWidth: 5,
+    brightness: 115,
+    saturation: 135,
+    smoothing: 40,
+  },
+}
+
+export const PRESET_KEYS = Object.keys(PRESETS) as PresetKey[]
+
+export const presetOf = (settings: Settings): PresetKey | null =>
+  PRESET_KEYS.find((key) =>
+    RANGES.every((spec) => Math.abs(PRESETS[key][spec.key] - settings[spec.key]) < 1e-6),
+  ) ?? null
+
 export const SETTINGS_KEY = 'settings'
 export const DISABLED_DISPLAYS_KEY = 'disabledDisplays'
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULTS, normalize, RANGES } from '../src/settings'
+import { DEFAULTS, normalize, PRESET_KEYS, PRESETS, presetOf, RANGES } from '../src/settings'
 
 describe('normalize', () => {
   it('returns the defaults for missing or broken input', () => {
@@ -23,6 +23,25 @@ describe('normalize', () => {
     for (const spec of RANGES) {
       expect(DEFAULTS[spec.key]).toBeGreaterThanOrEqual(spec.min)
       expect(DEFAULTS[spec.key]).toBeLessThanOrEqual(spec.max)
+    }
+  })
+})
+
+describe('presets', () => {
+  it('treats the defaults as the recommended preset', () => {
+    expect(presetOf(DEFAULTS)).toBe('recommended')
+  })
+
+  it('recognises each preset and nothing in between', () => {
+    for (const key of PRESET_KEYS) {
+      expect(presetOf({ ...DEFAULTS, ...PRESETS[key] })).toBe(key)
+    }
+    expect(presetOf({ ...DEFAULTS, reach: 1.55 })).toBeNull()
+  })
+
+  it('keeps every preset inside the slider ranges', () => {
+    for (const key of PRESET_KEYS) {
+      expect(normalize({ ...DEFAULTS, ...PRESETS[key] })).toEqual({ ...DEFAULTS, ...PRESETS[key] })
     }
   })
 })

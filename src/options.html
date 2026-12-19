@@ -6,130 +6,363 @@
     <title>Spillover</title>
     <style>
       :root {
+        color-scheme: light;
+        --bg: #f4f4f7;
+        --surface: #ffffff;
+        --text: #1c1c21;
+        --muted: #55575f;
+        --border: #d6d7de;
+        --accent: #5443d8;
+        --track: #c9cad3;
+        --tag-bg: rgba(10, 10, 14, 0.62);
+        --fs-sm: 0.875rem;
+        --fs-md: 1rem;
+        --fs-lg: 1.125rem;
+        --fs-xl: 1.25rem;
+        --sp-1: 4px;
+        --sp-2: 8px;
+        --sp-3: 12px;
+        --sp-4: 16px;
+        --sp-5: 24px;
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --motion: 150ms;
+        font:
+          var(--fs-md) / 1.55 system-ui,
+          -apple-system,
+          'Segoe UI',
+          'Hiragino Sans',
+          'Yu Gothic UI',
+          'Meiryo',
+          sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+          --bg: #121316;
+          --surface: #1c1d22;
+          --text: #ececf1;
+          --muted: #a9abb3;
+          --border: #34363d;
+          --accent: #a99bff;
+          --track: #464852;
+        }
+      }
+      :root[data-view='panel'] {
         color-scheme: dark;
-        --bg: #16171a;
-        --panel: #1f2125;
-        --line: #2e3136;
-        --text: #e8eaed;
-        --muted: #9aa0a6;
-        --accent: #f4a259;
-        font: 14px/1.5 system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+        --bg: #17181c;
+        --surface: #202127;
+        --text: #ececf1;
+        --muted: #a9abb3;
+        --border: #34363d;
+        --accent: #a99bff;
+        --track: #464852;
       }
       * {
         box-sizing: border-box;
       }
       body {
         margin: 0;
-        min-width: 380px;
         background: var(--bg);
         color: var(--text);
       }
+      :root[data-view='popup'] body {
+        width: 440px;
+      }
       main {
-        max-width: 560px;
-        margin: 0 auto;
-        padding: 16px;
         display: grid;
-        gap: 16px;
+        gap: var(--sp-4);
+        padding: var(--sp-4);
+      }
+      :root[data-view='page'] main {
+        max-width: 560px;
+        margin: var(--sp-5) auto;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        flex: 1;
+        font-size: var(--fs-xl);
+        font-weight: 600;
+      }
+      h2 {
+        font-size: var(--fs-lg);
+        font-weight: 600;
+      }
+      h3 {
+        font-size: var(--fs-md);
+        font-weight: 600;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: var(--fs-sm);
       }
       header {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: var(--sp-3);
       }
       header img {
-        width: 28px;
-        height: 28px;
+        width: 32px;
+        height: 32px;
       }
-      h1 {
-        flex: 1;
-        margin: 0;
-        font-size: 18px;
-        font-weight: 600;
-      }
-      h2 {
-        margin: 0 0 8px;
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--muted);
-      }
-      p {
-        margin: 0;
-      }
-      .muted {
-        color: var(--muted);
-      }
-      section {
-        background: var(--panel);
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 12px 14px;
-      }
-      #preview {
-        display: block;
-        width: 100%;
-        margin-bottom: 8px;
-        border-radius: 6px;
-        cursor: pointer;
-      }
-      .row {
+      section,
+      details {
         display: grid;
-        grid-template-columns: 1fr auto;
-        align-items: center;
-        gap: 2px 12px;
-        padding: 6px 0;
-      }
-      .row + .row {
-        border-top: 1px solid var(--line);
-      }
-      .row input[type='range'] {
-        grid-column: 1 / -1;
-        width: 100%;
-        accent-color: var(--accent);
-      }
-      .row .hint {
-        grid-column: 1 / -1;
-      }
-      output {
-        font-variant-numeric: tabular-nums;
-        color: var(--accent);
-      }
-      .switch {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        cursor: pointer;
-      }
-      input[type='checkbox'] {
-        width: 18px;
-        height: 18px;
-        accent-color: var(--accent);
-      }
-      .choices {
-        display: flex;
-        gap: 4px;
+        gap: var(--sp-3);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: var(--sp-4);
       }
       button {
         font: inherit;
         color: var(--text);
-        background: #2a2d32;
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        padding: 4px 10px;
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        min-height: 36px;
+        padding: var(--sp-1) var(--sp-3);
         cursor: pointer;
       }
-      .choices button {
-        min-width: 44px;
+      button:hover {
+        border-color: var(--muted);
       }
-      button[aria-pressed='true'] {
+      .link {
+        border: 0;
+        padding: 0;
+        min-height: 0;
+        color: var(--accent);
+        text-decoration: underline;
+      }
+      :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      #close {
+        display: none;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        font-size: var(--fs-xl);
+        line-height: 1;
+      }
+      :root[data-view='panel'] #close {
+        display: inline-block;
+      }
+      .power {
+        gap: var(--sp-2);
+      }
+      .switch {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-3);
+        font-size: var(--fs-lg);
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .switch-input {
+        appearance: none;
+        flex: none;
+        width: 52px;
+        height: 30px;
+        margin: 0;
+        border-radius: 15px;
+        background: var(--track);
+        position: relative;
+        cursor: pointer;
+        transition: background var(--motion);
+      }
+      .switch-input::after {
+        content: '';
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #ffffff;
+        transition: transform var(--motion);
+      }
+      .switch-input:checked {
         background: var(--accent);
-        border-color: var(--accent);
-        color: #1b1b1b;
       }
-      footer {
+      .switch-input:checked::after {
+        transform: translateX(22px);
+      }
+      .map {
+        position: relative;
+        width: 100%;
+        border-radius: var(--radius-sm);
+        background: #08080a;
+      }
+      .monitor {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        min-height: 0;
+        border: 1px solid #3a3c44;
+        border-radius: 4px;
+        background: #000000;
+        overflow: hidden;
+      }
+      .monitor.video {
+        border-color: #ffffff;
+      }
+      .monitor-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .map.is-off .monitor:not(.video) .monitor-canvas {
+        opacity: 0.25;
+      }
+      .tag {
+        position: relative;
+        padding: 0 var(--sp-2);
+        border-radius: 999px;
+        background: var(--tag-bg);
+        color: #ffffff;
+        font-size: var(--fs-sm);
+        line-height: 1.6;
+        white-space: nowrap;
+      }
+      .presets,
+      .segments {
+        border: 0;
+        margin: 0;
+        padding: 0;
+      }
+      .presets {
+        display: grid;
+        gap: var(--sp-2);
+      }
+      .preset {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        column-gap: var(--sp-3);
+        align-items: center;
+        padding: var(--sp-3);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+      }
+      .preset:has(input:checked) {
+        border-color: var(--accent);
+      }
+      .preset-input {
+        width: 20px;
+        height: 20px;
+        margin: 0;
+        grid-row: span 2;
+        accent-color: var(--accent);
+      }
+      .preset strong {
+        font-weight: 600;
+      }
+      summary {
+        font-size: var(--fs-lg);
+        font-weight: 600;
+        cursor: pointer;
+        min-height: 32px;
+      }
+      details:not([open]) {
+        gap: 0;
+      }
+      .group {
+        display: grid;
+        gap: var(--sp-4);
+        padding-top: var(--sp-3);
+        border-top: 1px solid var(--border);
+      }
+      .rows {
+        display: grid;
+        gap: var(--sp-4);
+      }
+      .slider {
+        display: grid;
+        gap: var(--sp-1);
+      }
+      .slider-head {
         display: flex;
         justify-content: space-between;
+        gap: var(--sp-3);
+        font-weight: 600;
+      }
+      output {
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+      }
+      .slider input[type='range'] {
+        width: 100%;
+        margin: var(--sp-1) 0;
+        accent-color: var(--accent);
+      }
+      .ends {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--sp-3);
+      }
+      .segments {
+        display: flex;
+        gap: var(--sp-2);
+      }
+      .segments label {
+        flex: 1;
+        display: flex;
         align-items: center;
-        gap: 12px;
+        justify-content: center;
+        gap: var(--sp-2);
+        min-height: 40px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        font-variant-numeric: tabular-nums;
+      }
+      .segments label:has(input:checked) {
+        border-color: var(--accent);
+      }
+      .segment-input {
+        accent-color: var(--accent);
+        margin: 0;
+      }
+      .check {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        column-gap: var(--sp-3);
+        align-items: start;
+        cursor: pointer;
+      }
+      .check-input {
+        width: 20px;
+        height: 20px;
+        margin: 2px 0 0;
+        accent-color: var(--accent);
+      }
+      .check strong {
+        font-weight: 600;
+      }
+      .check .muted {
+        grid-column: 2;
+      }
+      footer {
+        display: grid;
+        gap: var(--sp-3);
+      }
+      .footer-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-2) var(--sp-3);
       }
     </style>
   </head>
@@ -138,50 +371,77 @@
       <header>
         <img src="icons/icon-48.png" alt="" />
         <h1 data-i18n="shortName">Spillover</h1>
-        <label class="switch" for="enabled">
-          <input id="enabled" type="checkbox" />
-          <span data-i18n="enabled">Light up other monitors</span>
-        </label>
+        <button id="close" type="button" aria-label="Close" data-i18n-label="close">×</button>
       </header>
-      <p class="muted" data-i18n="usage">Put a YouTube video into fullscreen and the monitors around it light up.</p>
 
-      <section>
-        <h2 data-i18n="sectionDisplays">Monitors</h2>
-        <canvas id="preview" height="120"></canvas>
-        <p class="muted" data-i18n="displaysHint">Preview for fullscreen on the screen that shows this window. Click another monitor to turn its light off or on.</p>
+      <section class="power">
+        <label class="switch" for="enabled">
+          <span data-i18n="enabled">Light up</span>
+          <input id="enabled" class="switch-input" type="checkbox" role="switch" aria-checked="true" />
+        </label>
+        <p id="status" class="muted" aria-live="polite">
+          When a video goes fullscreen, the monitors around it light up.
+        </p>
       </section>
 
-      <section>
-        <h2 data-i18n="sectionLight">Light</h2>
-        <div id="light"></div>
+      <section aria-labelledby="displaysTitle">
+        <h2 id="displaysTitle" data-i18n="sectionDisplays">Monitors</h2>
+        <p id="displaysHint" class="muted" data-i18n="displaysHint">Select a monitor to turn its light on or off.</p>
+        <div id="map" class="map"></div>
+        <p id="displaysNote" class="muted" role="status" hidden></p>
       </section>
 
-      <section>
-        <h2 data-i18n="sectionColor">Color</h2>
-        <div id="color"></div>
+      <section aria-labelledby="strengthTitle">
+        <h2 id="strengthTitle" data-i18n="sectionStrength">Strength</h2>
+        <fieldset id="presets" class="presets" aria-labelledby="strengthTitle"></fieldset>
+        <p id="custom" class="muted" data-i18n="presetCustom" hidden>
+          Using your own values from Fine-tune.
+        </p>
       </section>
 
-      <section>
-        <h2 data-i18n="sectionMotion">Motion</h2>
-        <div id="motion"></div>
-        <div class="row">
-          <span data-i18n="fps">Frame rate</span>
-          <div id="fps" class="choices"></div>
-          <span class="hint muted" data-i18n="fpsHint">30 is recommended. On high-refresh monitors, higher rates can stall the fullscreen video.</span>
+      <details id="fine">
+        <summary data-i18n="fineTune">Fine-tune</summary>
+        <div class="group">
+          <h3 data-i18n="groupShape">Shape</h3>
+          <div id="shape" class="rows"></div>
         </div>
-        <div class="row">
-          <label class="switch" for="trimBars">
-            <input id="trimBars" type="checkbox" />
-            <span data-i18n="trimBars">Ignore black bars</span>
+        <div class="group">
+          <h3 data-i18n="groupColor">Color</h3>
+          <div id="color" class="rows"></div>
+        </div>
+        <div class="group">
+          <h3 data-i18n="groupMotion">Motion</h3>
+          <div id="motion" class="rows"></div>
+          <div class="slider">
+            <span id="fpsLabel" class="slider-head" data-i18n="fps">Light updates per second</span>
+            <fieldset id="fps" class="segments" aria-labelledby="fpsLabel"></fieldset>
+            <span class="muted" data-i18n="fpsHint">30 is recommended. At 60 the video may stutter.</span>
+          </div>
+          <label class="check" for="trimBars">
+            <input id="trimBars" class="check-input" type="checkbox" />
+            <strong data-i18n="trimBars">Ignore black bars</strong>
+            <span class="muted" data-i18n="trimBarsHint">
+              Use the picture's colors instead of the black bars above, below or beside it.
+            </span>
           </label>
-          <span></span>
-          <span class="hint muted" data-i18n="trimBarsHint">Start the light from the picture rather than from letterbox bars.</span>
         </div>
-      </section>
+      </details>
 
       <footer>
-        <span id="shortcut" class="muted"></span>
-        <button id="reset" type="button" data-i18n="reset">Reset to defaults</button>
+        <p class="muted" data-i18n="autosave">Changes apply right away and are saved automatically.</p>
+        <div class="footer-row">
+          <span id="shortcut" class="muted"></span>
+          <button id="shortcutChange" class="link" type="button" data-i18n="shortcutChange">
+            Change shortcut
+          </button>
+        </div>
+        <div class="footer-row">
+          <span id="resetDone" class="muted" role="status" hidden>
+            <span data-i18n="resetDone">Defaults restored.</span>
+            <button id="undo" class="link" type="button" data-i18n="undo">Undo</button>
+          </span>
+          <button id="reset" type="button" data-i18n="reset">Restore defaults</button>
+        </div>
       </footer>
     </main>
     <script type="module" src="options.js"></script>

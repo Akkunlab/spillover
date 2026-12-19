@@ -11,20 +11,35 @@
   "commandToggle": {
     "message": "光のオン / オフ"
   },
-  "enabled": {
-    "message": "まわりのモニターを光らせる"
+  "playerButton": {
+    "message": "Spillover の設定"
   },
-  "usage": {
-    "message": "YouTube の動画を全画面にすると、まわりのモニターが光る。"
+  "close": {
+    "message": "閉じる"
+  },
+  "enabled": {
+    "message": "光らせる"
+  },
+  "statusOn": {
+    "message": "動画を全画面にすると、まわりのモニターが光ります。"
+  },
+  "statusOff": {
+    "message": "オフです。全画面にしても光りません。"
+  },
+  "autosave": {
+    "message": "変更はすぐに反映され、自動で保存されます。"
   },
   "sectionDisplays": {
     "message": "モニター"
   },
   "displaysHint": {
-    "message": "この画面で全画面にしたときの見え方。ほかのモニターを押すと、そこだけ光らせない／光らせるを切り替える。"
+    "message": "モニターを押すと、光らせるかどうかを切り替えられます。"
   },
   "displayVideo": {
     "message": "動画"
+  },
+  "displayLit": {
+    "message": "光る"
   },
   "displayOff": {
     "message": "オフ"
@@ -32,68 +47,173 @@
   "displayFar": {
     "message": "届かない"
   },
-  "sectionLight": {
-    "message": "光"
+  "displayName": {
+    "message": "モニター $NUMBER$",
+    "placeholders": {
+      "number": {
+        "content": "$1"
+      }
+    }
   },
-  "sectionColor": {
+  "displayVideoName": {
+    "message": "モニター $NUMBER$：動画を映すモニター",
+    "placeholders": {
+      "number": {
+        "content": "$1"
+      }
+    }
+  },
+  "displayActionOff": {
+    "message": "押すとオフにします"
+  },
+  "displayActionOn": {
+    "message": "押すとオンにします"
+  },
+  "displayActionFar": {
+    "message": "「光の届く距離」を広げると光ります"
+  },
+  "noOtherDisplays": {
+    "message": "ほかのモニターが見つかりません。モニターを 2 枚以上つなぐと光ります。"
+  },
+  "noLitDisplays": {
+    "message": "光るモニターがありません。上でモニターをオンにするか、「細かく調整」で光の届く距離を広げてください。"
+  },
+  "sectionStrength": {
+    "message": "光の強さ"
+  },
+  "presetSubtle": {
+    "message": "控えめ"
+  },
+  "presetSubtleHint": {
+    "message": "動画の近くだけ、ほんのり光ります"
+  },
+  "presetRecommended": {
+    "message": "おすすめ"
+  },
+  "presetRecommendedHint": {
+    "message": "となりのモニターへ自然に広がります"
+  },
+  "presetVivid": {
+    "message": "鮮やか"
+  },
+  "presetVividHint": {
+    "message": "遠くまで、色濃く光ります"
+  },
+  "presetCustom": {
+    "message": "「細かく調整」で変えた値を使っています。"
+  },
+  "fineTune": {
+    "message": "細かく調整"
+  },
+  "groupShape": {
+    "message": "光の形"
+  },
+  "groupColor": {
     "message": "色"
   },
-  "sectionMotion": {
+  "groupMotion": {
     "message": "動き"
   },
   "reach": {
-    "message": "広がり"
+    "message": "光の届く距離"
+  },
+  "reachLow": {
+    "message": "近く"
+  },
+  "reachHigh": {
+    "message": "遠く"
   },
   "reachHint": {
-    "message": "光が届く距離。動画の幅の何倍か。"
+    "message": "動画の幅の何倍先まで光を届かせるかを決めます。"
   },
   "fade": {
-    "message": "減衰"
+    "message": "光の消え方"
+  },
+  "fadeLow": {
+    "message": "くっきり"
+  },
+  "fadeHigh": {
+    "message": "ゆるやか"
   },
   "fadeHint": {
-    "message": "光が届かなくなる手前の、どこから暗くし始めるか。"
+    "message": "光の先のほうを、どれくらいゆるやかに暗くするかを決めます。"
   },
   "blur": {
     "message": "ぼかし"
   },
+  "blurLow": {
+    "message": "弱い"
+  },
+  "blurHigh": {
+    "message": "強い"
+  },
   "blurHint": {
-    "message": "光のやわらかさ。動画の高さに対する割合。"
+    "message": "光をどれくらいぼかすかを決めます。"
   },
   "edgeWidth": {
-    "message": "縁の幅"
+    "message": "色を拾う幅"
+  },
+  "edgeWidthLow": {
+    "message": "端だけ"
+  },
+  "edgeWidthHigh": {
+    "message": "内側まで"
   },
   "edgeWidthHint": {
-    "message": "外へ引き伸ばす、動画の縁の幅。"
+    "message": "動画の端から、どこまで内側の色を使うかを決めます。"
   },
   "brightness": {
     "message": "明るさ"
   },
+  "brightnessLow": {
+    "message": "暗い"
+  },
+  "brightnessHigh": {
+    "message": "明るい"
+  },
   "saturation": {
-    "message": "彩度"
+    "message": "色の濃さ"
+  },
+  "saturationLow": {
+    "message": "淡い"
+  },
+  "saturationHigh": {
+    "message": "濃い"
   },
   "smoothing": {
-    "message": "なめらかさ"
+    "message": "色の変わり方"
+  },
+  "smoothingLow": {
+    "message": "すばやく"
+  },
+  "smoothingHigh": {
+    "message": "ゆっくり"
   },
   "smoothingHint": {
-    "message": "前の光と混ぜて、ちらつきを抑える。"
+    "message": "ゆっくりにすると、場面が変わったときのちらつきが減ります。"
   },
   "fps": {
-    "message": "フレームレート"
+    "message": "光の更新回数（1 秒あたり）"
   },
   "fpsHint": {
-    "message": "おすすめは 30。リフレッシュレートの高いモニターでは、上げると全画面の動画が止まることがある。"
+    "message": "30 がおすすめです。60 にすると、動画がカクつくことがあります。"
   },
   "trimBars": {
-    "message": "黒帯を除く"
+    "message": "黒い帯を無視する"
   },
   "trimBarsHint": {
-    "message": "映画の上下などにある黒帯を除き、映像の縁から光を出す。"
+    "message": "映画などにある上下・左右の黒い帯を除き、映像の色で光らせます。"
   },
-  "reset": {
-    "message": "初期値に戻す"
+  "valueTimes": {
+    "message": "$VALUE$ 倍",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
   },
   "shortcut": {
-    "message": "オン / オフ: $KEY$",
+    "message": "$KEY$ でいつでもオン / オフ",
     "placeholders": {
       "key": {
         "content": "$1"
@@ -101,6 +221,18 @@
     }
   },
   "shortcutNone": {
-    "message": "オン / オフのショートカットは未設定"
+    "message": "オン / オフのショートカットは未設定です。"
+  },
+  "shortcutChange": {
+    "message": "ショートカットを変更"
+  },
+  "reset": {
+    "message": "初期設定に戻す"
+  },
+  "resetDone": {
+    "message": "初期設定に戻しました。"
+  },
+  "undo": {
+    "message": "元に戻す"
   }
 }

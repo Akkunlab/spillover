@@ -11,89 +11,209 @@
   "commandToggle": {
     "message": "Turn the light on or off"
   },
-  "enabled": {
-    "message": "Light up other monitors"
+  "playerButton": {
+    "message": "Spillover settings"
   },
-  "usage": {
-    "message": "Put a YouTube video into fullscreen and the monitors around it light up."
+  "close": {
+    "message": "Close"
+  },
+  "enabled": {
+    "message": "Light up"
+  },
+  "statusOn": {
+    "message": "When a video goes fullscreen, the monitors around it light up."
+  },
+  "statusOff": {
+    "message": "Off. The monitors stay dark even in fullscreen."
+  },
+  "autosave": {
+    "message": "Changes apply right away and are saved automatically."
   },
   "sectionDisplays": {
     "message": "Monitors"
   },
   "displaysHint": {
-    "message": "Preview for fullscreen on the screen that shows this window. Click another monitor to turn its light off or on."
+    "message": "Select a monitor to turn its light on or off."
   },
   "displayVideo": {
     "message": "Video"
+  },
+  "displayLit": {
+    "message": "Lit"
   },
   "displayOff": {
     "message": "Off"
   },
   "displayFar": {
-    "message": "Out of reach"
+    "message": "Too far"
   },
-  "sectionLight": {
-    "message": "Light"
+  "displayName": {
+    "message": "Monitor $NUMBER$",
+    "placeholders": {
+      "number": {
+        "content": "$1"
+      }
+    }
   },
-  "sectionColor": {
+  "displayVideoName": {
+    "message": "Monitor $NUMBER$: shows the video",
+    "placeholders": {
+      "number": {
+        "content": "$1"
+      }
+    }
+  },
+  "displayActionOff": {
+    "message": "Select to turn it off"
+  },
+  "displayActionOn": {
+    "message": "Select to turn it on"
+  },
+  "displayActionFar": {
+    "message": "Increase the reach to light it"
+  },
+  "noOtherDisplays": {
+    "message": "No other monitor was found. Connect two or more monitors to use the light."
+  },
+  "noLitDisplays": {
+    "message": "No monitor will light up. Turn a monitor on above, or increase the reach under Fine-tune."
+  },
+  "sectionStrength": {
+    "message": "Strength"
+  },
+  "presetSubtle": {
+    "message": "Subtle"
+  },
+  "presetSubtleHint": {
+    "message": "A soft glow close to the video"
+  },
+  "presetRecommended": {
+    "message": "Recommended"
+  },
+  "presetRecommendedHint": {
+    "message": "Spreads naturally onto the next monitors"
+  },
+  "presetVivid": {
+    "message": "Vivid"
+  },
+  "presetVividHint": {
+    "message": "Reaches far with rich color"
+  },
+  "presetCustom": {
+    "message": "Using your own values from Fine-tune."
+  },
+  "fineTune": {
+    "message": "Fine-tune"
+  },
+  "groupShape": {
+    "message": "Shape"
+  },
+  "groupColor": {
     "message": "Color"
   },
-  "sectionMotion": {
+  "groupMotion": {
     "message": "Motion"
   },
   "reach": {
     "message": "Reach"
   },
+  "reachLow": {
+    "message": "Near"
+  },
+  "reachHigh": {
+    "message": "Far"
+  },
   "reachHint": {
-    "message": "How far the light travels, in video widths."
+    "message": "How far the light travels, measured in video widths."
   },
   "fade": {
-    "message": "Fade"
+    "message": "Fade-out"
+  },
+  "fadeLow": {
+    "message": "Sharp"
+  },
+  "fadeHigh": {
+    "message": "Gradual"
   },
   "fadeHint": {
-    "message": "How early the light starts to dim before it ends."
+    "message": "How gently the light dims toward its far end."
   },
   "blur": {
-    "message": "Blur"
+    "message": "Softness"
+  },
+  "blurLow": {
+    "message": "Crisp"
+  },
+  "blurHigh": {
+    "message": "Soft"
   },
   "blurHint": {
-    "message": "Softness of the light, as a share of the video height."
+    "message": "How much the light is blurred."
   },
   "edgeWidth": {
-    "message": "Edge depth"
+    "message": "Color sampling"
+  },
+  "edgeWidthLow": {
+    "message": "Edge only"
+  },
+  "edgeWidthHigh": {
+    "message": "Further in"
   },
   "edgeWidthHint": {
-    "message": "How much of the picture's edge is pulled outward."
+    "message": "How far into the picture the colors are taken from."
   },
   "brightness": {
     "message": "Brightness"
   },
+  "brightnessLow": {
+    "message": "Dim"
+  },
+  "brightnessHigh": {
+    "message": "Bright"
+  },
   "saturation": {
-    "message": "Saturation"
+    "message": "Color intensity"
+  },
+  "saturationLow": {
+    "message": "Muted"
+  },
+  "saturationHigh": {
+    "message": "Rich"
   },
   "smoothing": {
-    "message": "Smoothing"
+    "message": "Color changes"
+  },
+  "smoothingLow": {
+    "message": "Quick"
+  },
+  "smoothingHigh": {
+    "message": "Gentle"
   },
   "smoothingHint": {
-    "message": "Blends each frame into the last so the light does not flicker."
+    "message": "Gentler changes flicker less when the scene cuts."
   },
   "fps": {
-    "message": "Frame rate"
+    "message": "Light updates per second"
   },
   "fpsHint": {
-    "message": "30 is recommended. On high-refresh monitors, higher rates can stall the fullscreen video."
+    "message": "30 is recommended. At 60 the video may stutter."
   },
   "trimBars": {
     "message": "Ignore black bars"
   },
   "trimBarsHint": {
-    "message": "Start the light from the picture rather than from letterbox bars."
+    "message": "Use the picture's colors instead of the black bars above, below or beside it."
   },
-  "reset": {
-    "message": "Reset to defaults"
+  "valueTimes": {
+    "message": "$VALUE$×",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
   },
   "shortcut": {
-    "message": "On / off: $KEY$",
+    "message": "Turn on or off anytime with $KEY$",
     "placeholders": {
       "key": {
         "content": "$1"
@@ -101,6 +221,18 @@
     }
   },
   "shortcutNone": {
-    "message": "No on / off shortcut set"
+    "message": "No on / off shortcut is set."
+  },
+  "shortcutChange": {
+    "message": "Change shortcut"
+  },
+  "reset": {
+    "message": "Restore defaults"
+  },
+  "resetDone": {
+    "message": "Defaults restored."
+  },
+  "undo": {
+    "message": "Undo"
   }
 }
