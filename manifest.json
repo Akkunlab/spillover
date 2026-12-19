@@ -43,5 +43,11 @@
       },
       "description": "__MSG_commandToggle__"
     }
-  }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["options.html", "options.js", "icons/*"],
+      "matches": ["https://www.youtube.com/*"]
+    }
+  ]
 }

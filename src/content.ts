@@ -1,7 +1,11 @@
 import { BarDetector, type Box, crop, encodeBase64, fittedRect, sampleSize, subRect } from './frame'
 import { type ConfigMessage, type FrameMessage, GLOW_PORT, isRuntimeMessage } from './messages'
+import { mountPlayerUi } from './player-ui'
+import { siteFor } from './sites'
 
 const SAMPLE_LONG_SIDE = 64
+
+const site = siteFor(new URL(location.href))
 
 const canvas = new OffscreenCanvas(1, 1)
 const ctx = canvas.getContext('2d', { willReadFrequently: false })
@@ -20,8 +24,7 @@ const notify = (type: 'enter' | 'exit'): void => {
 const fullscreenVideo = (): HTMLVideoElement | null => {
   const root = document.fullscreenElement
   if (!root) return null
-  if (root instanceof HTMLVideoElement) return root
-  return root.querySelector('video.html5-main-video') ?? root.querySelector('video')
+  return root instanceof HTMLVideoElement ? root : site.findVideo(root)
 }
 
 const wanted = (): { fps: number; trimBars: boolean } => {
@@ -131,3 +134,4 @@ chrome.runtime.onConnect.addListener((port) => {
 })
 
 sync()
+mountPlayerUi(site)
