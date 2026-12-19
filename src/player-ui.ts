@@ -130,6 +130,8 @@ export const mountPlayerUi = (site: Site): void => {
     container.setAttribute('role', 'dialog')
     container.setAttribute('aria-label', label)
     container.style.cssText = [
+      'all:initial',
+      'display:block',
       'position:absolute',
       `right:${PANEL_GAP}px`,
       `bottom:${bottom}px`,
@@ -140,7 +142,11 @@ export const mountPlayerUi = (site: Site): void => {
       'overscroll-behavior:contain',
       'z-index:80',
       'border-radius:12px',
-      'box-shadow:0 12px 40px rgba(0,0,0,.55)',
+      'background:rgba(20,20,24,.8)',
+      'backdrop-filter:blur(24px) saturate(1.4)',
+      'border:1px solid rgba(255,255,255,.1)',
+      'box-shadow:0 12px 40px rgba(0,0,0,.45)',
+      'color-scheme:dark',
       'opacity:0',
       `transform:translateY(${PANEL_SHIFT}px)`,
       `transition:opacity ${PANEL_MOTION_MS}ms ease-out,transform ${PANEL_MOTION_MS}ms ease-out`,

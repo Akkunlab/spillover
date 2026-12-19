@@ -386,7 +386,7 @@ export const mountSettings = (host: HTMLElement, env: SettingsEnv, view: View): 
 
   const content = create(
     'main',
-    {},
+    { className: 'root' },
     create(
       'header',
       {},

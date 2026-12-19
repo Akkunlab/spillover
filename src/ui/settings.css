@@ -1,12 +1,14 @@
 :host {
-  all: initial;
   display: block;
+}
+
+.root {
   color-scheme: light;
   --bg: #f4f4f7;
-  --surface: #ffffff;
   --text: #1c1c21;
   --muted: #55575f;
   --border: #d6d7de;
+  --control: #ffffff;
   --accent: #5443d8;
   --track: #c9cad3;
   --tag-bg: rgba(10, 10, 14, 0.62);
@@ -19,8 +21,10 @@
   --sp-3: 12px;
   --sp-4: 16px;
   --radius-sm: 8px;
-  --radius-md: 12px;
   --motion: 150ms;
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
   background: var(--bg);
   color: var(--text);
   font:
@@ -31,34 +35,36 @@
     "Yu Gothic UI",
     "Meiryo",
     sans-serif;
+  text-align: start;
+  letter-spacing: normal;
 }
 
 @media (prefers-color-scheme: dark) {
-  :host {
+  .root {
     color-scheme: dark;
     --bg: #121316;
-    --surface: #1c1d22;
     --text: #ececf1;
     --muted: #a9abb3;
     --border: #34363d;
+    --control: #1c1d22;
     --accent: #a99bff;
     --track: #464852;
   }
 }
 
-:host([data-view="panel"]) {
+:host([data-view="panel"]) .root {
   color-scheme: dark;
-  --bg: #17181c;
-  --surface: #202127;
-  --text: #ececf1;
-  --muted: #a9abb3;
-  --border: #34363d;
-  --accent: #a99bff;
-  --track: #464852;
+  --bg: transparent;
+  --text: #f3f3f6;
+  --muted: rgba(255, 255, 255, 0.72);
+  --border: rgba(255, 255, 255, 0.16);
+  --control: rgba(255, 255, 255, 0.04);
+  --accent: #b9adff;
+  --track: rgba(255, 255, 255, 0.28);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :host {
+  .root {
     --motion: 0ms;
   }
 }
@@ -67,13 +73,7 @@
   box-sizing: border-box;
 }
 
-main {
-  display: grid;
-  gap: var(--sp-3);
-  padding: var(--sp-4);
-}
-
-:host([data-view="page"]) main {
+:host([data-view="page"]) .root {
   max-width: 560px;
   margin: 24px auto;
 }
@@ -121,10 +121,8 @@ section,
 details {
   display: grid;
   gap: var(--sp-3);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: var(--sp-3) var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border);
 }
 
 button {
@@ -278,6 +276,7 @@ button:hover {
   column-gap: var(--sp-3);
   align-items: center;
   padding: var(--sp-2) var(--sp-3);
+  background: var(--control);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -363,6 +362,7 @@ output {
   justify-content: center;
   gap: var(--sp-2);
   min-height: 40px;
+  background: var(--control);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -407,7 +407,8 @@ footer {
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-2) var(--sp-3);
-  padding: 0 var(--sp-1);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border);
 }
 
 .footer-group {
