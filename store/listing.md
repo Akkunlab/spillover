@@ -29,7 +29,7 @@ ADJUST WHILE YOU WATCH
 PRIVATE BY DESIGN
 Spillover reads only a tiny 64×36 copy of the video to learn its colors. Everything happens on your computer: no network requests, no analytics, no account.
 
-Needs two or more monitors. YouTube is a trademark of Google LLC; Spillover is not affiliated with or endorsed by YouTube or Google.
+Requires two or more monitors. Spillover is an unofficial extension made by an independent developer. YouTube is a trademark of Google LLC.
 ```
 
 ### 詳しい説明（日本語）
@@ -54,7 +54,7 @@ Spillover は、YouTube の動画を全画面にすると、その光をまわ�
 すべての処理を端末内で
 色を拾うために読み取るのは、64×36 ピクセルに縮小した映像だけです。すべての処理はお使いの端末内で行います。通信やアクセス解析は行わず、アカウント登録も不要です。
 
-モニターが 2 枚以上必要です。YouTube は Google LLC の商標です。Spillover は YouTube および Google とは無関係で、両者の承認も受けていません。
+ご利用にはモニターが 2 枚以上必要です。Spillover は個人が開発した非公式の拡張機能です。YouTube は Google LLC の商標です。
 ```
 
 ### Images
