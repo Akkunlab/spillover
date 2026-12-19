@@ -1,15 +1,15 @@
 {
   "name": {
-    "message": "Spillover：となりのモニターまで光る動画"
+    "message": "Spillover：動画の光をとなりのモニターへ"
   },
   "shortName": {
     "message": "Spillover"
   },
   "description": {
-    "message": "YouTube を全画面にすると、動画の光がまわりのモニターまではみ出す。"
+    "message": "YouTube の動画を全画面にすると、まわりのモニターまで光が広がります。"
   },
   "commandToggle": {
-    "message": "光のオン / オフ"
+    "message": "光のオン／オフ"
   },
   "playerButton": {
     "message": "Spillover の設定"
@@ -21,16 +21,16 @@
     "message": "光らせる"
   },
   "statusOn": {
-    "message": "全画面にすると、まわりのモニターが光ります"
+    "message": "全画面にするとまわりのモニターが光ります"
   },
   "statusOff": {
-    "message": "オフ中。全画面にしても光りません"
+    "message": "オフのため全画面でも光りません"
   },
   "sectionDisplays": {
     "message": "モニター"
   },
   "displaysHint": {
-    "message": "押すと、モニターごとにオン / オフ"
+    "message": "モニターを押して個別にオン／オフ"
   },
   "displayVideo": {
     "message": "動画"
@@ -42,7 +42,7 @@
     "message": "オフ"
   },
   "displayFar": {
-    "message": "届かない"
+    "message": "範囲外"
   },
   "displayName": {
     "message": "モニター $NUMBER$",
@@ -67,13 +67,13 @@
     "message": "押すとオン"
   },
   "displayActionFar": {
-    "message": "届く距離を広げると光ります"
+    "message": "届く距離を延ばすと光ります"
   },
   "noOtherDisplays": {
     "message": "2 枚目のモニターをつなぐと光ります"
   },
   "noLitDisplays": {
-    "message": "光るモニターがありません。距離を広げてください"
+    "message": "光るモニターがありません。距離を延ばしてください"
   },
   "sectionStrength": {
     "message": "光の強さ"
@@ -82,7 +82,7 @@
     "message": "控えめ"
   },
   "presetSubtleHint": {
-    "message": "近くだけ、ほんのり"
+    "message": "近くだけほんのり"
   },
   "presetRecommended": {
     "message": "おすすめ"
@@ -94,10 +94,10 @@
     "message": "鮮やか"
   },
   "presetVividHint": {
-    "message": "遠くまで、色濃く"
+    "message": "遠くまで色濃く"
   },
   "presetCustom": {
-    "message": "細かく調整した値を使用中"
+    "message": "調整した設定を使用中"
   },
   "fineTune": {
     "message": "細かく調整"
@@ -133,7 +133,7 @@
     "message": "ゆるやか"
   },
   "fadeHint": {
-    "message": "光の先をどれだけゆるやかに消すか"
+    "message": "光がどれだけゆるやかに消えるか"
   },
   "blur": {
     "message": "ぼかし"
@@ -154,7 +154,7 @@
     "message": "内側まで"
   },
   "edgeWidthHint": {
-    "message": "動画の端から内側へどこまで使うか"
+    "message": "動画の端からどこまで色を拾うか"
   },
   "brightness": {
     "message": "明るさ"
@@ -184,19 +184,19 @@
     "message": "ゆっくり"
   },
   "smoothingHint": {
-    "message": "ゆっくりだと場面転換でちらつきにくい"
+    "message": "ゆっくりにすると場面転換でちらつきにくい"
   },
   "fps": {
     "message": "更新回数（毎秒）"
   },
   "fpsHint": {
-    "message": "30 がおすすめ。60 だと動画がカクつくことも"
+    "message": "30 がおすすめ。60 では動画がカクつくことも"
   },
   "trimBars": {
-    "message": "黒い帯を無視"
+    "message": "黒い帯を除外"
   },
   "trimBarsHint": {
-    "message": "映画の上下などの黒い帯を除いて光らせる"
+    "message": "映画の上下などにある黒い帯を除いて光らせる"
   },
   "valueTimes": {
     "message": "$VALUE$ 倍",
@@ -207,7 +207,7 @@
     }
   },
   "shortcut": {
-    "message": "$KEY$ でオン / オフ",
+    "message": "$KEY$ でオン／オフ",
     "placeholders": {
       "key": {
         "content": "$1"
@@ -215,7 +215,7 @@
     }
   },
   "shortcutNone": {
-    "message": "オン / オフのキーは未設定"
+    "message": "オン／オフのキーは未設定"
   },
   "shortcutChange": {
     "message": "変更"
