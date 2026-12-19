@@ -59,11 +59,13 @@ Spillover は、全画面にした YouTube の動画の光を、まわりのモ�
 
 ### Images
 
-| Asset             | Size        | Source                                                               |
-| ----------------- | ----------- | -------------------------------------------------------------------- |
-| Icon              | 128×128 PNG | `icons/icon-128.png`                                                 |
-| Screenshots (1–5) | 1280×800    | take on a real multi-monitor setup; at least one of the options page |
-| Small promo tile  | 440×280     | optional                                                             |
+| Asset            | Size        | File                                                                            |
+| ---------------- | ----------- | ------------------------------------------------------------------------------- |
+| Icon             | 128×128 PNG | `icons/icon-128.png`                                                            |
+| Screenshots      | 1280×800    | `store/screenshots/en/*.png` (English), `store/screenshots/ja/*.png` (Japanese) |
+| Small promo tile | 440×280     | `store/screenshots/promo-440x280.png`                                           |
+
+The screenshots are composites made by `pnpm run store-shots`. The video in them is an original scene drawn by the script, so no third-party footage appears. The light on the side monitors and the settings panel are drawn by the extension's own code (`src/field.ts`, `src/ui/settings-ui.ts`), so they match what the extension shows.
 
 ## Privacy practices
 

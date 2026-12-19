@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #07070a;
+      }
+      .shot {
+        position: relative;
+        width: 1280px;
+        height: 800px;
+        overflow: hidden;
+        background: radial-gradient(ellipse at 50% 52%, #17151e 0%, #0a090d 62%, #060608 100%);
+        font-family: 'Segoe UI', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif;
+        color: #f3f3f6;
+      }
+      .shot.promo {
+        width: 440px;
+        height: 280px;
+      }
+      .caption {
+        position: absolute;
+        z-index: 3;
+      }
+      .caption.center {
+        top: 56px;
+        left: 0;
+        right: 0;
+        text-align: center;
+      }
+      .caption.left {
+        top: 300px;
+        left: 64px;
+        width: 720px;
+      }
+      .caption h1 {
+        margin: 0;
+        font-size: 46px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        line-height: 1.2;
+      }
+      .caption p {
+        margin: 14px 0 0;
+        font-size: 21px;
+        line-height: 1.5;
+        color: rgba(255, 255, 255, 0.72);
+      }
+      .caption.left h1 {
+        font-size: 44px;
+      }
+      .stage {
+        position: absolute;
+        top: 262px;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        perspective: 1500px;
+        perspective-origin: 50% 30%;
+        z-index: 2;
+      }
+      .turn-left {
+        transform-origin: 100% 50%;
+        transform: rotateY(22deg);
+      }
+      .turn-right {
+        transform-origin: 0% 50%;
+        transform: rotateY(-22deg);
+      }
+      .monitor-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .monitor {
+        width: 100%;
+        box-sizing: border-box;
+        background: #0c0c10;
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.06),
+          0 18px 40px rgba(0, 0, 0, 0.5);
+        line-height: 0;
+      }
+      .monitor canvas {
+        display: block;
+        border-radius: 2px;
+      }
+      .neck {
+        background: linear-gradient(90deg, #121217, #1d1d24, #121217);
+      }
+      .foot {
+        border-radius: 50% / 100% 100% 0 0;
+        background: linear-gradient(#24242c, #101014);
+      }
+      .desk {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 584px;
+        bottom: 0;
+        background: linear-gradient(#141319, #09090c);
+        box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.05);
+        z-index: 1;
+      }
+      .desk.low {
+        top: 760px;
+      }
+      .wall-light {
+        position: absolute;
+        pointer-events: none;
+        z-index: 1;
+        filter: blur(8px);
+      }
+      .flat-row {
+        position: absolute;
+        display: flex;
+        align-items: flex-start;
+        z-index: 2;
+      }
+      .row-label {
+        position: absolute;
+        display: grid;
+        gap: 6px;
+        width: 260px;
+        z-index: 2;
+      }
+      .row-label strong {
+        font-size: 28px;
+        font-weight: 700;
+      }
+      .row-label span {
+        font-size: 19px;
+        color: rgba(255, 255, 255, 0.7);
+      }
+      .row-label.marked strong {
+        color: #c9bfff;
+      }
+      .shade {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, rgba(5, 5, 8, 0.88) 0%, rgba(5, 5, 8, 0.6) 42%, rgba(5, 5, 8, 0) 66%);
+        z-index: 1;
+      }
+      .promo-title {
+        position: absolute;
+        top: 30px;
+        left: 0;
+        right: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        font-size: 38px;
+        font-weight: 700;
+        z-index: 3;
+      }
+      .promo-title img {
+        width: 52px;
+        height: 52px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="shot"></div>
+    <script src="shots.js"></script>
+  </body>
+</html>

@@ -9,6 +9,7 @@
     "build": "node scripts/build.mjs",
     "build:dev": "DEV=1 node scripts/build.mjs",
     "package": "node scripts/build.mjs && node scripts/package.mjs",
+    "store-shots": "node scripts/store-shots.mjs",
     "typecheck": "tsc --noEmit",
     "codecheck": "biome check .",
     "codecheck:fix": "biome check --write .",
