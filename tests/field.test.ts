@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildFieldMap, fadeGain, paintField, sampleAt } from '../src/field'
+import { buildFieldMap, fadeGain, paintField, sampleAt } from '../src/core/field'
 
 const frame = { x: 0, y: 0, w: 1920, h: 1080 }
 

@@ -1,7 +1,7 @@
-import { buildFieldMap, paintField } from '../field'
-import type { Rect } from '../geometry'
-import { type Display, displayFor, isWithinReach } from '../layout'
-import { sampleImage } from '../sample'
+import { buildFieldMap, paintField } from '../core/field'
+import type { Rect } from '../core/geometry'
+import { type Display, displayFor, isWithinReach } from '../core/layout'
+import { sampleImage } from '../core/sample'
 import {
   DEFAULTS,
   FPS_CHOICES,
@@ -19,7 +19,7 @@ import {
   SETTINGS_KEY,
   type Settings,
   saveDisabledDisplays,
-} from '../settings'
+} from '../shared/settings'
 import css from './settings.css'
 
 export type View = 'panel' | 'popup' | 'page'

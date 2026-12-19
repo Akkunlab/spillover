@@ -1,8 +1,8 @@
-import { buildFieldMap, type FieldMap, paintField } from './field'
-import { decodeBase64 } from './frame'
-import { fromParam, type Rect } from './geometry'
-import { type ConfigMessage, type FrameMessage, GLOW_PORT } from './messages'
-import { DEFAULTS, loadSettings, onSettingsChanged, type Settings } from './settings'
+import { buildFieldMap, type FieldMap, paintField } from '../core/field'
+import { decodeBase64 } from '../core/frame'
+import { fromParam, type Rect } from '../core/geometry'
+import { type ConfigMessage, type FrameMessage, GLOW_PORT } from '../shared/messages'
+import { DEFAULTS, loadSettings, onSettingsChanged, type Settings } from '../shared/settings'
 
 const COLUMNS = 256
 const IDLE_RENDERS = 30

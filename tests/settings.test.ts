@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULTS, normalize, PRESET_KEYS, PRESETS, presetOf, RANGES } from '../src/settings'
+import { DEFAULTS, normalize, PRESET_KEYS, PRESETS, presetOf, RANGES } from '../src/shared/settings'
 
 describe('normalize', () => {
   it('returns the defaults for missing or broken input', () => {

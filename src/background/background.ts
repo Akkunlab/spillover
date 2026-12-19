@@ -1,6 +1,6 @@
-import { type Rect, toParam } from './geometry'
-import { type Display, displayFor, glowTargets } from './layout'
-import { isRequestMessage, isRuntimeMessage, type RequestMessage } from './messages'
+import { type Rect, toParam } from '../core/geometry'
+import { type Display, displayFor, glowTargets } from '../core/layout'
+import { isRequestMessage, isRuntimeMessage, type RequestMessage } from '../shared/messages'
 import {
   DISABLED_DISPLAYS_KEY,
   loadDisabledDisplays,
@@ -8,8 +8,8 @@ import {
   onSettingsChanged,
   type Settings,
   saveSettings,
-} from './settings'
-import { SITE_PATTERNS } from './sites'
+} from '../shared/settings'
+import { SITE_PATTERNS } from '../sites'
 
 interface Session {
   tabId: number | null

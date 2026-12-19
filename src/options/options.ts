@@ -1,4 +1,4 @@
-import { mountSettings, type View } from './ui/settings-ui'
+import { mountSettings, type View } from '../ui/settings-ui'
 
 const detectView = async (): Promise<View> =>
   new URLSearchParams(location.search).get('view') === 'page' || (await chrome.tabs.getCurrent())

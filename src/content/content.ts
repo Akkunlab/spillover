@@ -1,7 +1,20 @@
-import { BarDetector, type Box, crop, encodeBase64, fittedRect, sampleSize, subRect } from './frame'
-import { type ConfigMessage, type FrameMessage, GLOW_PORT, isRuntimeMessage } from './messages'
+import {
+  BarDetector,
+  type Box,
+  crop,
+  encodeBase64,
+  fittedRect,
+  sampleSize,
+  subRect,
+} from '../core/frame'
+import {
+  type ConfigMessage,
+  type FrameMessage,
+  GLOW_PORT,
+  isRuntimeMessage,
+} from '../shared/messages'
+import { siteFor } from '../sites'
 import { mountPlayerUi } from './player-ui'
-import { siteFor } from './sites'
 
 const SAMPLE_LONG_SIDE = 64
 

@@ -1,4 +1,4 @@
-import type { Rect } from './geometry'
+import type { Rect } from '../core/geometry'
 
 export const GLOW_PORT = 'spillover-glow'
 

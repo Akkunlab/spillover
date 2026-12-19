@@ -1,6 +1,6 @@
-import { loadSettings, onSettingsChanged } from './settings'
-import type { Site } from './sites/site'
-import { type Layout, mountSettings, type SettingsEnv, type SettingsView } from './ui/settings-ui'
+import { loadSettings, onSettingsChanged } from '../shared/settings'
+import type { Site } from '../sites/site'
+import { type Layout, mountSettings, type SettingsEnv, type SettingsView } from '../ui/settings-ui'
 
 const BUTTON_ID = 'spillover-button'
 const PANEL_ID = 'spillover-panel'

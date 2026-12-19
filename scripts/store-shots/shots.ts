@@ -1,12 +1,17 @@
-import { buildFieldMap, paintField } from '../../src/field'
-import { sampleSize } from '../../src/frame'
-import type { Rect } from '../../src/geometry'
-import { DEFAULTS, PRESET_KEYS, PRESETS, type PresetKey, type Settings } from '../../src/settings'
+import { buildFieldMap, paintField } from '../../src/core/field'
+import { sampleSize } from '../../src/core/frame'
+import type { Rect } from '../../src/core/geometry'
+import {
+  DEFAULTS,
+  PRESET_KEYS,
+  PRESETS,
+  type PresetKey,
+  type Settings,
+} from '../../src/shared/settings'
 import { mountSettings } from '../../src/ui/settings-ui'
+import { COPY, LAYOUT_COPY, type Lang, type Shot } from './copy'
 import { renderScene, SCENE_H, SCENE_W, type Scene } from './scenes'
 
-type Lang = 'en' | 'ja'
-type Shot = 'hero' | 'layouts' | 'settings' | 'presets' | 'promo'
 type Messages = Record<
   string,
   { message: string; placeholders?: Record<string, { content: string }> }
@@ -16,49 +21,6 @@ declare const MESSAGES: Record<Lang, Messages>
 
 const COLUMNS = 256
 const MAIN: Rect = { x: 0, y: 0, w: SCENE_W, h: SCENE_H }
-
-const COPY: Record<Lang, Record<Exclude<Shot, 'promo'>, [string, string]>> = {
-  en: {
-    hero: [
-      'Let your video spill onto every screen',
-      'The colors at the edge of a fullscreen video flow onto the monitors around it.',
-    ],
-    layouts: [
-      'Two, three or four monitors',
-      'The monitors next to the video light up, and the light fades further out.',
-    ],
-    settings: [
-      'Adjust it right over the video',
-      'Open the settings from the player, even in fullscreen.',
-    ],
-    presets: ['Subtle, Recommended or Vivid', 'Pick a look in one click, or fine-tune it.'],
-  },
-  ja: {
-    hero: [
-      '動画の光が、となりのモニターへ',
-      '全画面にした動画の縁の色が、まわりのモニターへ広がります。',
-    ],
-    layouts: [
-      '2 枚でも、3 枚でも、4 枚でも',
-      '動画のとなりのモニターが光り、遠くへいくほど静かに消えます。',
-    ],
-    settings: ['全画面のまま、動画の上で調整', 'プレーヤーのボタンから、その場で設定を開けます。'],
-    presets: ['控えめ・おすすめ・鮮やか', 'ひと押しで選べて、細かい調整もできます。'],
-  },
-}
-
-const LAYOUT_COPY: Record<Lang, [string, string][]> = {
-  en: [
-    ['2 monitors', 'The other one lights up'],
-    ['3 monitors', 'Both sides light up'],
-    ['4 monitors', 'The light carries on outward'],
-  ],
-  ja: [
-    ['モニター 2 枚', 'もう 1 枚が光る'],
-    ['モニター 3 枚', '両側が光る'],
-    ['モニター 4 枚', '外側まで光が続く'],
-  ],
-}
 
 const PRESET_MESSAGE: Record<PresetKey, string> = {
   subtle: 'presetSubtle',

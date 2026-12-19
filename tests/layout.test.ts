@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { type Display, displayFor, glowTargets, isWithinReach } from '../src/layout'
+import { type Display, displayFor, glowTargets, isWithinReach } from '../src/core/layout'
 
 const screen = (id: string, x: number, y = 0, w = 1920, h = 1080): Display => ({
   id,

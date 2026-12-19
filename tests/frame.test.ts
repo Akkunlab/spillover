@@ -7,8 +7,8 @@ import {
   fittedRect,
   sampleSize,
   subRect,
-} from '../src/frame'
-import { fromParam, toParam } from '../src/geometry'
+} from '../src/core/frame'
+import { fromParam, toParam } from '../src/core/geometry'
 
 const image = (w: number, h: number, lit: (x: number, y: number) => boolean) => {
   const data = new Uint8ClampedArray(w * h * 4)

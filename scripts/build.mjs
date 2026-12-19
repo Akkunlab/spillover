@@ -15,17 +15,22 @@ mkdirSync('dist')
 await build({
   ...common,
   entryPoints: [
-    'src/background.ts',
-    'src/glow.ts',
-    'src/options.ts',
-    ...(dev ? ['src/reload.ts'] : []),
+    { in: 'src/background/background.ts', out: 'background' },
+    { in: 'src/glow/glow.ts', out: 'glow' },
+    { in: 'src/options/options.ts', out: 'options' },
+    ...(dev ? [{ in: 'src/dev/reload.ts', out: 'reload' }] : []),
   ],
   format: 'esm',
 })
-await build({ ...common, entryPoints: ['src/content.ts'], format: 'iife' })
+await build({
+  ...common,
+  entryPoints: [{ in: 'src/content/content.ts', out: 'content' }],
+  format: 'iife',
+})
 cpSync('manifest.json', 'dist/manifest.json')
 cpSync('_locales', 'dist/_locales', { recursive: true })
 cpSync('icons', 'dist/icons', { recursive: true })
-for (const page of ['glow.html', 'options.html', ...(dev ? ['reload.html'] : [])]) {
-  cpSync(`src/${page}`, `dist/${page}`)
+const pages = ['glow/glow.html', 'options/options.html', ...(dev ? ['dev/reload.html'] : [])]
+for (const page of pages) {
+  cpSync(`src/${page}`, `dist/${page.split('/').pop()}`)
 }
