@@ -20,10 +20,9 @@ WORKS WITH ANY LAYOUT
 • Four or more: the light carries on to the outer monitors too.
 • Monitors above or below are handled the same way. You can turn any monitor off.
 
-MAKE IT YOURS
-• Reach, fade, blur and edge depth shape the light.
-• Brightness and saturation tune its colour.
-• Smoothing and frame rate control how calmly it moves.
+ADJUST WHILE YOU WATCH
+• A button next to the player's settings opens Spillover's settings right over the video, even in fullscreen.
+• Pick Subtle, Recommended or Vivid, or fine-tune reach, fade-out, softness, brightness and color.
 • A live map of your monitors shows the result as you change settings.
 • Alt+L turns the light on or off.
 
@@ -46,10 +45,9 @@ Spillover は、全画面にした YouTube の動画の光を、まわりのモ�
 ・4 枚以上なら、外側のモニターまで光が続きます。
 ・上下に置いたモニターも同じように光ります。モニターごとにオフにもできます。
 
-好みの光に
-・広がり・減衰・ぼかし・縁の幅で、光の形を変えられます。
-・明るさと彩度で、色合いを整えられます。
-・なめらかさとフレームレートで、光の動きを落ち着かせられます。
+見ながら調整
+・プレーヤーの設定ボタンの横から、全画面のまま動画の上で設定を開けます。
+・「控えめ / おすすめ / 鮮やか」から選ぶか、光の届く距離・消え方・ぼかし・明るさ・色の濃さを細かく調整できます。
 ・設定を変えると、モニターの図にすぐ結果が出ます。
 ・Alt+L で光のオン / オフを切り替えられます。
 
