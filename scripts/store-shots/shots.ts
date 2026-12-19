@@ -1,5 +1,4 @@
 import { buildFieldMap, paintField } from '../../src/core/field'
-import { sampleSize } from '../../src/core/frame'
 import type { Rect } from '../../src/core/geometry'
 import {
   DEFAULTS,
@@ -10,6 +9,17 @@ import {
 } from '../../src/shared/settings'
 import { mountSettings } from '../../src/ui/settings-ui'
 import { COPY, LAYOUT_COPY, type Lang, type Shot } from './copy'
+import {
+  averageColor,
+  context,
+  element,
+  type Frame,
+  monitorShell,
+  place,
+  rgba,
+  sampleFrame,
+  wallLight,
+} from './render'
 import { renderScene, SCENE_H, SCENE_W, type Scene } from './scenes'
 
 type Messages = Record<
@@ -63,46 +73,6 @@ const installChrome = (): void => {
   })
 }
 
-const context = (canvas: OffscreenCanvas | HTMLCanvasElement) => {
-  const ctx = canvas.getContext('2d') as
-    | OffscreenCanvasRenderingContext2D
-    | CanvasRenderingContext2D
-    | null
-  if (!ctx) throw new Error('2d context unavailable')
-  return ctx
-}
-
-const element = <K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className: string,
-  ...children: (Node | string)[]
-): HTMLElementTagNameMap[K] => {
-  const node = document.createElement(tag)
-  node.className = className
-  node.append(...children)
-  return node
-}
-
-const place = (node: HTMLElement, style: Partial<CSSStyleDeclaration>): HTMLElement => {
-  Object.assign(node.style, style)
-  return node
-}
-
-interface Frame {
-  pixels: Uint8ClampedArray
-  w: number
-  h: number
-}
-
-const sampleFrame = (video: OffscreenCanvas): Frame => {
-  const { w, h } = sampleSize(SCENE_W / SCENE_H, 64)
-  const canvas = new OffscreenCanvas(w, h)
-  const ctx = context(canvas)
-  ctx.imageSmoothingQuality = 'high'
-  ctx.drawImage(video, 0, 0, w, h)
-  return { pixels: ctx.getImageData(0, 0, w, h).data, w, h }
-}
-
 const glow = (view: Rect, frame: Frame, settings: Settings): OffscreenCanvas => {
   const scale = COLUMNS / view.w
   const rows = Math.max(1, Math.round(view.h * scale))
@@ -127,25 +97,6 @@ const glow = (view: Rect, frame: Frame, settings: Settings): OffscreenCanvas => 
   ctx.drawImage(field, -margin, -margin)
   return out
 }
-
-const averageColor = (canvas: OffscreenCanvas): [number, number, number] => {
-  const { data } = context(canvas).getImageData(0, 0, canvas.width, canvas.height)
-  const sum = [0, 0, 0]
-  for (let i = 0; i < data.length; i += 4) {
-    sum[0] = (sum[0] ?? 0) + (data[i] ?? 0)
-    sum[1] = (sum[1] ?? 0) + (data[i + 1] ?? 0)
-    sum[2] = (sum[2] ?? 0) + (data[i + 2] ?? 0)
-  }
-  const n = data.length / 4
-  return [
-    Math.round((sum[0] ?? 0) / n),
-    Math.round((sum[1] ?? 0) / n),
-    Math.round((sum[2] ?? 0) / n),
-  ]
-}
-
-const rgba = ([r, g, b]: [number, number, number], alpha: number): string =>
-  `rgba(${r},${g},${b},${alpha})`
 
 interface Screen {
   image: OffscreenCanvas
@@ -176,47 +127,15 @@ const sampleCanvas = (frame: Frame): OffscreenCanvas => {
 }
 
 const monitor = (width: number, screen: Screen, stand = true): HTMLElement => {
-  const bezel = Math.max(3, Math.round(width / 60))
-  const inner = width - bezel * 2
-  const height = Math.round((inner * 9) / 16)
-  const canvas = document.createElement('canvas')
-  canvas.width = inner
-  canvas.height = height
+  const { wrap, canvas } = monitorShell(width, stand)
   const ctx = context(canvas)
   ctx.imageSmoothingQuality = 'high'
-  ctx.drawImage(screen.image, 0, 0, inner, height)
-  const body = place(element('div', 'monitor', canvas), {
-    padding: `${bezel}px`,
-    borderRadius: `${Math.max(3, bezel)}px`,
-  })
-  const wrap = element('div', 'monitor-wrap', body)
-  wrap.style.width = `${width}px`
-  if (stand) {
-    wrap.append(
-      place(element('div', 'neck'), {
-        width: `${Math.round(width * 0.08)}px`,
-        height: `${Math.round(width * 0.14)}px`,
-      }),
-      place(element('div', 'foot'), {
-        width: `${Math.round(width * 0.36)}px`,
-        height: `${Math.max(4, Math.round(width * 0.025))}px`,
-      }),
-    )
-  }
+  ctx.drawImage(screen.image, 0, 0, canvas.width, canvas.height)
   return wrap
 }
 
 const caption = ([title, sub]: [string, string], align: 'center' | 'left'): HTMLElement =>
   element('div', `caption ${align}`, element('h1', '', title), element('p', '', sub))
-
-const wallLight = (x: number, y: number, w: number, h: number, color: string): HTMLElement =>
-  place(element('div', 'wall-light'), {
-    left: `${x - w / 2}px`,
-    top: `${y - h / 2}px`,
-    width: `${w}px`,
-    height: `${h}px`,
-    background: `radial-gradient(closest-side, ${color}, transparent)`,
-  })
 
 const hero = (root: HTMLElement, video: OffscreenCanvas, frame: Frame): void => {
   const screens = screensFor(3, 1, video, frame, DEFAULTS)
