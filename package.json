@@ -1,0 +1,30 @@
+{
+  "name": "spillover",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "全画面の動画の光を、まわりのモニターまで広げる Chrome 拡張",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:dev": "DEV=1 node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "codecheck": "biome check .",
+    "codecheck:fix": "biome check --write .",
+    "test": "vitest run"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^11.22.0",
+      "onFail": "download"
+    }
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.2",
+    "@types/chrome": "^0.3.6",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
+  }
+}
