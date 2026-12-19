@@ -10,5 +10,97 @@
   },
   "commandToggle": {
     "message": "光のオン / オフ"
+  },
+  "enabled": {
+    "message": "まわりのモニターを光らせる"
+  },
+  "usage": {
+    "message": "YouTube の動画を全画面にすると、まわりのモニターが光る。"
+  },
+  "sectionDisplays": {
+    "message": "モニター"
+  },
+  "displaysHint": {
+    "message": "この画面で全画面にしたときの見え方。ほかのモニターを押すと、そこだけ光らせない／光らせるを切り替える。"
+  },
+  "displayVideo": {
+    "message": "動画"
+  },
+  "displayOff": {
+    "message": "オフ"
+  },
+  "displayFar": {
+    "message": "届かない"
+  },
+  "sectionLight": {
+    "message": "光"
+  },
+  "sectionColor": {
+    "message": "色"
+  },
+  "sectionMotion": {
+    "message": "動き"
+  },
+  "reach": {
+    "message": "広がり"
+  },
+  "reachHint": {
+    "message": "光が届く距離。動画の幅の何倍か。"
+  },
+  "fade": {
+    "message": "減衰"
+  },
+  "fadeHint": {
+    "message": "光が届かなくなる手前の、どこから暗くし始めるか。"
+  },
+  "blur": {
+    "message": "ぼかし"
+  },
+  "blurHint": {
+    "message": "光のやわらかさ。動画の高さに対する割合。"
+  },
+  "edgeWidth": {
+    "message": "縁の幅"
+  },
+  "edgeWidthHint": {
+    "message": "外へ引き伸ばす、動画の縁の幅。"
+  },
+  "brightness": {
+    "message": "明るさ"
+  },
+  "saturation": {
+    "message": "彩度"
+  },
+  "smoothing": {
+    "message": "なめらかさ"
+  },
+  "smoothingHint": {
+    "message": "前の光と混ぜて、ちらつきを抑える。"
+  },
+  "fps": {
+    "message": "フレームレート"
+  },
+  "fpsHint": {
+    "message": "おすすめは 30。リフレッシュレートの高いモニターでは、上げると全画面の動画が止まることがある。"
+  },
+  "trimBars": {
+    "message": "黒帯を除く"
+  },
+  "trimBarsHint": {
+    "message": "映画の上下などにある黒帯を除き、映像の縁から光を出す。"
+  },
+  "reset": {
+    "message": "初期値に戻す"
+  },
+  "shortcut": {
+    "message": "オン / オフ: $KEY$",
+    "placeholders": {
+      "key": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutNone": {
+    "message": "オン / オフのショートカットは未設定"
   }
 }

@@ -10,5 +10,97 @@
   },
   "commandToggle": {
     "message": "Turn the light on or off"
+  },
+  "enabled": {
+    "message": "Light up other monitors"
+  },
+  "usage": {
+    "message": "Put a YouTube video into fullscreen and the monitors around it light up."
+  },
+  "sectionDisplays": {
+    "message": "Monitors"
+  },
+  "displaysHint": {
+    "message": "Preview for fullscreen on the screen that shows this window. Click another monitor to turn its light off or on."
+  },
+  "displayVideo": {
+    "message": "Video"
+  },
+  "displayOff": {
+    "message": "Off"
+  },
+  "displayFar": {
+    "message": "Out of reach"
+  },
+  "sectionLight": {
+    "message": "Light"
+  },
+  "sectionColor": {
+    "message": "Color"
+  },
+  "sectionMotion": {
+    "message": "Motion"
+  },
+  "reach": {
+    "message": "Reach"
+  },
+  "reachHint": {
+    "message": "How far the light travels, in video widths."
+  },
+  "fade": {
+    "message": "Fade"
+  },
+  "fadeHint": {
+    "message": "How early the light starts to dim before it ends."
+  },
+  "blur": {
+    "message": "Blur"
+  },
+  "blurHint": {
+    "message": "Softness of the light, as a share of the video height."
+  },
+  "edgeWidth": {
+    "message": "Edge depth"
+  },
+  "edgeWidthHint": {
+    "message": "How much of the picture's edge is pulled outward."
+  },
+  "brightness": {
+    "message": "Brightness"
+  },
+  "saturation": {
+    "message": "Saturation"
+  },
+  "smoothing": {
+    "message": "Smoothing"
+  },
+  "smoothingHint": {
+    "message": "Blends each frame into the last so the light does not flicker."
+  },
+  "fps": {
+    "message": "Frame rate"
+  },
+  "fpsHint": {
+    "message": "30 is recommended. On high-refresh monitors, higher rates can stall the fullscreen video."
+  },
+  "trimBars": {
+    "message": "Ignore black bars"
+  },
+  "trimBarsHint": {
+    "message": "Start the light from the picture rather than from letterbox bars."
+  },
+  "reset": {
+    "message": "Reset to defaults"
+  },
+  "shortcut": {
+    "message": "On / off: $KEY$",
+    "placeholders": {
+      "key": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutNone": {
+    "message": "No on / off shortcut set"
   }
 }
