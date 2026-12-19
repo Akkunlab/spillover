@@ -12,7 +12,7 @@ The name and the short description come from `_locales/*/messages.json` (`name`,
 ```
 Spillover makes a fullscreen YouTube video spill its light onto the monitors around it.
 
-When you put a video into fullscreen, Spillover opens a borderless window on each of your other monitors and fills it with a soft glow that continues the picture outward: the colours at the edge of the video stretch across the bezel and slowly fade away. The frame of the screen disappears and the video feels larger than the monitor it plays on.
+When you put a video into fullscreen, Spillover opens a borderless window on each of your other monitors and fills it with a soft glow that continues the picture outward: the colors at the edge of the video stretch across the bezel and slowly fade away. The frame of the screen disappears and the video feels larger than the monitor it plays on.
 
 WORKS WITH ANY LAYOUT
 • Two monitors: the light goes to the other one.
@@ -27,7 +27,7 @@ ADJUST WHILE YOU WATCH
 • Alt+L turns the light on or off.
 
 PRIVATE BY DESIGN
-Spillover reads only a tiny 64×36 copy of the video to learn its colours. Everything happens on your computer: no network requests, no analytics, no account.
+Spillover reads only a tiny 64×36 copy of the video to learn its colors. Everything happens on your computer: no network requests, no analytics, no account.
 
 Needs two or more monitors. YouTube is a trademark of Google LLC; Spillover is not affiliated with or endorsed by YouTube or Google.
 ```
@@ -77,12 +77,12 @@ Extend the light of a fullscreen YouTube video onto the user's other monitors.
 
 ### Permission justifications
 
-| Permission                                  | Justification                                                                                                                                                   |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `system.display`                            | Reads the position and size of the user's monitors to decide which monitors are next to the fullscreen video and where to place the light windows.              |
-| `storage`                                   | Saves the user's light settings and the list of monitors the user turned off.                                                                                   |
-| `scripting`                                 | Adds the content script to YouTube tabs that were already open when the extension is installed or updated, so the user does not have to reload them.            |
-| Host permission `https://www.youtube.com/*` | The content script detects when a YouTube video enters fullscreen and reads a 64×36 downscaled copy of the video to know its colours. It runs on no other site. |
+| Permission                                  | Justification                                                                                                                                                  |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `system.display`                            | Reads the position and size of the user's monitors to decide which monitors are next to the fullscreen video and where to place the light windows.             |
+| `storage`                                   | Saves the user's light settings and the list of monitors the user turned off.                                                                                  |
+| `scripting`                                 | Adds the content script to YouTube tabs that were already open when the extension is installed or updated, so the user does not have to reload them.           |
+| Host permission `https://www.youtube.com/*` | The content script detects when a YouTube video enters fullscreen and reads a 64×36 downscaled copy of the video to know its colors. It runs on no other site. |
 
 ### Remote code
 
