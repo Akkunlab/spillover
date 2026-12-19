@@ -46,7 +46,7 @@
   },
   "web_accessible_resources": [
     {
-      "resources": ["options.html", "options.js", "icons/*"],
+      "resources": ["icons/icon-48.png"],
       "matches": ["https://www.youtube.com/*"]
     }
   ]

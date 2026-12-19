@@ -1,12 +1,15 @@
-import { isPanelMessage } from './messages'
 import { loadSettings, onSettingsChanged } from './settings'
 import type { Site } from './sites/site'
+import { type Layout, mountSettings, type SettingsEnv, type SettingsView } from './ui/settings-ui'
 
 const BUTTON_ID = 'spillover-button'
 const PANEL_ID = 'spillover-panel'
 const CHECK_INTERVAL_MS = 1500
 const PANEL_WIDTH = 440
 const PANEL_GAP = 12
+const PANEL_MIN_HEIGHT = 200
+const PANEL_SHIFT = 8
+const PANEL_MOTION_MS = 150
 const SVG_NS = 'http://www.w3.org/2000/svg'
 const SWALLOWED = [
   'click',
@@ -62,12 +65,13 @@ const glyph = (lit: boolean): SVGSVGElement => {
   return svg
 }
 
+const reducedMotion = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches
+
 export const mountPlayerUi = (site: Site): void => {
-  const origin = new URL(chrome.runtime.getURL('')).origin
   const label = chrome.i18n.getMessage('playerButton')
   let lit = true
   let panel: HTMLDivElement | null = null
-  let frame: HTMLIFrameElement | null = null
+  let view: SettingsView | null = null
 
   for (const id of [BUTTON_ID, PANEL_ID]) document.getElementById(id)?.remove()
 
@@ -87,19 +91,40 @@ export const mountPlayerUi = (site: Site): void => {
 
   const close = (restoreFocus: boolean): void => {
     if (!panel) return
-    panel.remove()
+    const closing = panel
+    view?.destroy()
     panel = null
-    frame = null
+    view = null
     button.setAttribute('aria-expanded', 'false')
     if (restoreFocus) button.focus()
+    if (reducedMotion()) {
+      closing.remove()
+      return
+    }
+    closing.style.opacity = '0'
+    closing.style.transform = `translateY(${PANEL_SHIFT}px)`
+    setTimeout(() => closing.remove(), PANEL_MOTION_MS)
   }
 
-  const maxHeight = (host: HTMLElement): number =>
-    Math.max(160, host.clientHeight - site.panelBottom(host) - PANEL_GAP * 2)
+  const env: SettingsEnv = {
+    layout: () => chrome.runtime.sendMessage<{ type: 'layout' }, Layout>({ type: 'layout' }),
+    shortcut: async () =>
+      (
+        await chrome.runtime.sendMessage<{ type: 'shortcut' }, { shortcut?: string }>({
+          type: 'shortcut',
+        })
+      )?.shortcut,
+    openShortcuts: () => {
+      void chrome.runtime.sendMessage({ type: 'openShortcuts' })
+    },
+    iconUrl: chrome.runtime.getURL('icons/icon-48.png'),
+    close: () => close(true),
+  }
 
   const open = (): void => {
     const host = site.panelHost()
     if (!host) return
+    const bottom = site.panelBottom(host) + PANEL_GAP
     const container = document.createElement('div')
     container.id = PANEL_ID
     container.setAttribute('role', 'dialog')
@@ -107,27 +132,31 @@ export const mountPlayerUi = (site: Site): void => {
     container.style.cssText = [
       'position:absolute',
       `right:${PANEL_GAP}px`,
-      `bottom:${site.panelBottom(host) + PANEL_GAP}px`,
+      `bottom:${bottom}px`,
       `width:${PANEL_WIDTH}px`,
       `max-width:calc(100% - ${PANEL_GAP * 2}px)`,
-      `height:${Math.min(560, maxHeight(host))}px`,
+      `max-height:${Math.max(PANEL_MIN_HEIGHT, host.clientHeight - bottom - PANEL_GAP)}px`,
+      'overflow:auto',
+      'overscroll-behavior:contain',
       'z-index:80',
       'border-radius:12px',
-      'overflow:hidden',
-      'background:#17181c',
       'box-shadow:0 12px 40px rgba(0,0,0,.55)',
+      'opacity:0',
+      `transform:translateY(${PANEL_SHIFT}px)`,
+      `transition:opacity ${PANEL_MOTION_MS}ms ease-out,transform ${PANEL_MOTION_MS}ms ease-out`,
     ].join(';')
     for (const type of SWALLOWED) container.addEventListener(type, (e) => e.stopPropagation())
-    const iframe = document.createElement('iframe')
-    iframe.src = chrome.runtime.getURL('options.html?view=panel')
-    iframe.title = label
-    iframe.style.cssText = 'display:block;width:100%;height:100%;border:0;color-scheme:dark'
-    iframe.addEventListener('load', () => iframe.focus())
-    container.append(iframe)
+    const settings = mountSettings(container, env, 'panel')
     host.append(container)
     panel = container
-    frame = iframe
+    view = settings
     button.setAttribute('aria-expanded', 'true')
+    void settings.ready.then(() => {
+      if (panel !== container) return
+      container.style.opacity = '1'
+      container.style.transform = 'none'
+      settings.focus()
+    })
   }
 
   button.addEventListener('click', (event) => {
@@ -145,16 +174,6 @@ export const mountPlayerUi = (site: Site): void => {
     },
     true,
   )
-
-  addEventListener('message', (event) => {
-    if (event.origin !== origin || !frame || event.source !== frame.contentWindow) return
-    if (!isPanelMessage(event.data)) return
-    if (event.data.type === 'spillover:close') close(true)
-    if (event.data.type === 'spillover:height' && panel) {
-      const host = site.panelHost()
-      if (host) panel.style.height = `${Math.min(event.data.height, maxHeight(host))}px`
-    }
-  })
 
   const place = (): void => {
     if (!chrome.runtime?.id) {

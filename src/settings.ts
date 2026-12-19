@@ -131,10 +131,17 @@ export const loadDisabledDisplays = async (): Promise<string[]> => {
 export const saveDisabledDisplays = (ids: string[]): Promise<void> =>
   chrome.storage.local.set({ [DISABLED_DISPLAYS_KEY]: ids })
 
+type StorageListener = Parameters<typeof chrome.storage.onChanged.addListener>[0]
+
+const subscribe = (handler: StorageListener): (() => void) => {
+  chrome.storage.onChanged.addListener(handler)
+  return () => chrome.storage.onChanged.removeListener(handler)
+}
+
 export const onSettingsChanged = (
   listener: (settings: Settings, previous: Settings | undefined) => void,
-): void => {
-  chrome.storage.onChanged.addListener((changes, area) => {
+): (() => void) =>
+  subscribe((changes, area) => {
     const change = area === 'sync' ? changes[SETTINGS_KEY] : undefined
     if (!change) return
     listener(
@@ -142,4 +149,10 @@ export const onSettingsChanged = (
       change.oldValue === undefined ? undefined : normalize(change.oldValue),
     )
   })
-}
+
+export const onDisabledDisplaysChanged = (listener: (ids: string[]) => void): (() => void) =>
+  subscribe((changes, area) => {
+    if (area === 'local' && changes[DISABLED_DISPLAYS_KEY]) {
+      void loadDisabledDisplays().then(listener)
+    }
+  })

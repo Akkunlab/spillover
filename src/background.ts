@@ -1,6 +1,6 @@
 import { type Rect, toParam } from './geometry'
 import { type Display, displayFor, glowTargets } from './layout'
-import { isRuntimeMessage } from './messages'
+import { isRequestMessage, isRuntimeMessage, type RequestMessage } from './messages'
 import {
   DISABLED_DISPLAYS_KEY,
   loadDisabledDisplays,
@@ -157,7 +157,31 @@ const showState = (settings: Settings): void => {
   void chrome.action.setBadgeBackgroundColor({ color: '#5f6368' })
 }
 
-chrome.runtime.onMessage.addListener((message: unknown, sender) => {
+const answer = async (
+  message: RequestMessage,
+  sender: chrome.runtime.MessageSender,
+): Promise<unknown> => {
+  if (message.type === 'layout') {
+    const windowId = sender.tab?.windowId
+    const win = windowId === undefined ? undefined : await chrome.windows.get(windowId)
+    return {
+      displays: await currentDisplays(),
+      window: { x: win?.left ?? 0, y: win?.top ?? 0, w: win?.width ?? 1, h: win?.height ?? 1 },
+    }
+  }
+  if (message.type === 'shortcut') {
+    const commands = await chrome.commands.getAll()
+    return { shortcut: commands.find((command) => command.name === 'toggle')?.shortcut }
+  }
+  await chrome.tabs.create({ url: 'chrome://extensions/shortcuts' })
+  return {}
+}
+
+chrome.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {
+  if (isRequestMessage(message)) {
+    void answer(message, sender).then(sendResponse, () => sendResponse(undefined))
+    return true
+  }
   if (!isRuntimeMessage(message)) return
   const tabId = sender.tab?.id
   if (message.type === 'enter' && tabId !== undefined) enqueue(() => syncWindows(tabId))

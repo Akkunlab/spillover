@@ -24,11 +24,9 @@ export const isRuntimeMessage = (value: unknown): value is RuntimeMessage =>
   value !== null &&
   ['enter', 'exit', 'stop', 'resync'].includes((value as { type?: unknown }).type as string)
 
-export type PanelMessage =
-  { type: 'spillover:close' } | { type: 'spillover:height'; height: number }
+export type RequestMessage = { type: 'layout' } | { type: 'shortcut' } | { type: 'openShortcuts' }
 
-export const isPanelMessage = (value: unknown): value is PanelMessage => {
-  if (typeof value !== 'object' || value === null) return false
-  const { type, height } = value as { type?: unknown; height?: unknown }
-  return type === 'spillover:close' || (type === 'spillover:height' && typeof height === 'number')
-}
+export const isRequestMessage = (value: unknown): value is RequestMessage =>
+  typeof value === 'object' &&
+  value !== null &&
+  ['layout', 'shortcut', 'openShortcuts'].includes((value as { type?: unknown }).type as string)

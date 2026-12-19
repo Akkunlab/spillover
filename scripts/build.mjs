@@ -2,7 +2,13 @@ import { cpSync, mkdirSync, rmSync } from 'node:fs'
 import { build } from 'esbuild'
 
 const dev = process.env.DEV === '1'
-const common = { outdir: 'dist', bundle: true, target: 'chrome120', logLevel: 'info' }
+const common = {
+  outdir: 'dist',
+  bundle: true,
+  target: 'chrome120',
+  logLevel: 'info',
+  loader: { '.css': 'text' },
+}
 
 rmSync('dist', { recursive: true, force: true })
 mkdirSync('dist')
