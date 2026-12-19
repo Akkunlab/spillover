@@ -15,9 +15,15 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
 
-const LANGS = ['en', 'ja']
 const OUT = resolve('release/video')
-const POSTER_AT = 6.5
+const POSTER_AT = 2.3
+const args = process.argv.slice(2)
+const option = (name) => {
+  const i = args.indexOf(`--${name}`)
+  return i < 0 ? undefined : args[i + 1]
+}
+const LANGS = option('lang')?.split(',') ?? ['en', 'ja']
+const preview = option('preview')?.split(',').map(Number)
 
 const findChrome = () => {
   if (process.env.CHROME) return process.env.CHROME
@@ -36,6 +42,12 @@ const findChrome = () => {
 }
 
 const work = mkdtempSync(join(tmpdir(), 'spillover-video-'))
+const messages = Object.fromEntries(
+  ['en', 'ja'].map((lang) => [
+    lang,
+    JSON.parse(readFileSync(`_locales/${lang}/messages.json`, 'utf8')),
+  ]),
+)
 await build({
   entryPoints: ['scripts/store-video/video.ts'],
   outfile: join(work, 'video.js'),
@@ -43,6 +55,7 @@ await build({
   format: 'iife',
   target: 'chrome120',
   loader: { '.css': 'text' },
+  define: { MESSAGES: JSON.stringify(messages) },
   logLevel: 'warning',
 })
 copyFileSync('scripts/store-video/video.html', join(work, 'video.html'))
@@ -115,6 +128,18 @@ for (const lang of LANGS) {
   })
   while (!(await evaluate("typeof spillover !== 'undefined'"))) await sleep(100)
   const { count, fps } = await evaluate('spillover.then((s) => ({ count: s.frames, fps: s.fps }))')
+  if (preview) {
+    const wanted = new Set(preview.map((t) => Math.round(t * fps)))
+    for (let n = 0; n <= Math.max(...wanted); n++) {
+      await evaluate(`spillover.then((s) => s.renderFrame(${n}))`)
+      if (!wanted.has(n)) continue
+      const { data } = await send('Page.captureScreenshot', { format: 'png' })
+      const file = join(OUT, `preview-${lang}-${(n / fps).toFixed(2)}.png`)
+      writeFileSync(file, Buffer.from(data, 'base64'))
+      console.log(file)
+    }
+    continue
+  }
   for (let n = 0; n < count; n++) {
     await evaluate(`spillover.then((s) => s.renderFrame(${n}))`)
     const { data } = await send('Page.captureScreenshot', { format: 'png' })

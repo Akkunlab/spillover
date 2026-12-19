@@ -1,7 +1,13 @@
 import { buildFieldMap, type FieldMap, paintField } from '../../src/core/field'
 import type { Rect } from '../../src/core/geometry'
-import { DEFAULTS, type Settings } from '../../src/shared/settings'
-import { type Lang, VIDEO_COPY, type VideoLine } from '../store-shots/copy'
+import {
+  DEFAULTS,
+  PRESET_KEYS,
+  PRESETS,
+  type PresetKey,
+  type Settings,
+} from '../../src/shared/settings'
+import { type Caption, LAYOUT_COPY, type Lang, VIDEO_COPY } from '../store-shots/copy'
 import {
   averageColor,
   type Context,
@@ -16,21 +22,32 @@ import {
 } from '../store-shots/render'
 import { renderScene, SCENE_H, SCENE_W } from '../store-shots/scenes'
 
+type Messages = Record<string, { message: string }>
+
+declare const MESSAGES: Record<Lang, Messages>
+
 const FPS = 30
-const DURATION = 24
 const COLUMNS = 256
 const MAIN: Rect = { x: 0, y: 0, w: SCENE_W, h: SCENE_H }
-const DUSK_END = 9
-const CITY_END = 15.5
-const FADE = 0.35
-const CAPTIONS: [VideoLine, number, number][] = [
-  ['intro', 0.3, 1.9],
-  ['spill', 2.2, 8.6],
-  ['follow', 9.4, 18.4],
-]
+const OFFSETS = [-1, 1, 2]
+const CUE_FADE = 0.12
+const HOOK = 2.4
+const LIGHTS_ON: [number, number] = [0.85, 1.1]
+const FULLSCREEN: [number, number] = [0.4, 0.72]
+const MONTAGE = 0.9
+const STEP = 1.2
+const END = 2.3
+const DESK_Y = 798
+
+const PRESET_MESSAGE: Record<PresetKey, string> = {
+  subtle: 'presetSubtle',
+  recommended: 'presetRecommended',
+  vivid: 'presetVivid',
+}
 
 const query = new URLSearchParams(location.search)
 const lang: Lang = query.get('lang') === 'ja' ? 'ja' : 'en'
+const message = (key: string): string => MESSAGES[lang][key]?.message ?? ''
 
 const ease = (x: number): number => {
   const t = Math.min(1, Math.max(0, x))
@@ -48,6 +65,7 @@ class Glow {
   private readonly map: FieldMap
   private readonly margin: number
   private readonly blur: number
+  private primed = false
 
   constructor(
     view: Rect,
@@ -80,10 +98,11 @@ class Glow {
     const { smoothing, fps, brightness, saturation } = this.settings
     const ctx = this.layerCtx
     ctx.save()
-    ctx.globalAlpha = 1 - (smoothing / 100) ** (30 / fps)
+    ctx.globalAlpha = this.primed ? 1 - (smoothing / 100) ** (30 / fps) : 1
     ctx.filter = `blur(${this.blur}px) brightness(${brightness}%) saturate(${saturation}%)`
     ctx.drawImage(this.field, -this.margin, -this.margin)
     ctx.restore()
+    this.primed = true
   }
 }
 
@@ -106,49 +125,36 @@ const crop = (
   ctx.restore()
 }
 
-const edgeGlow = (ctx: Context, x: number, rgb: string, alpha: number): void => {
-  const y = SCENE_H * 0.45
-  const g = ctx.createRadialGradient(x, y, 0, x, y, SCENE_H * 0.85)
-  g.addColorStop(0, `rgba(${rgb},${alpha})`)
-  g.addColorStop(1, `rgba(${rgb},0)`)
-  ctx.fillStyle = g
-  ctx.fillRect(0, 0, SCENE_W, SCENE_H)
+interface Blob {
+  rgb: string
+  ax: number
+  ay: number
+  fx: number
+  fy: number
+  px: number
+  py: number
 }
 
-const paintDusk = (ctx: Context, t: number): void => {
-  const p = ease(t / DUSK_END)
-  crop(
-    ctx,
-    dusk,
-    1.2,
-    p,
-    0.45,
-    `brightness(${1 - 0.22 * p}) saturate(${1 + 0.2 * p}) hue-rotate(${-16 * p}deg)`,
-  )
-}
-
-const paintCity = (ctx: Context, t: number): void => {
-  crop(ctx, city, 1.22, 1 - ease(t / (CITY_END - DUSK_END)), 0.6)
-  ctx.save()
-  ctx.globalCompositeOperation = 'lighter'
-  edgeGlow(ctx, 0, '255,60,180', 0.4 * (0.5 + 0.5 * Math.sin(t * 2.2)))
-  edgeGlow(ctx, SCENE_W, '40,220,255', 0.4 * (0.5 + 0.5 * Math.sin(t * 2.2 + Math.PI)))
-  ctx.restore()
-}
-
-const BLOBS = [
+const COOL: Blob[] = [
   { rgb: '255,61,154', ax: 0.44, ay: 0.3, fx: 0.23, fy: 0.31, px: 0, py: 1.1 },
   { rgb: '46,214,255', ax: 0.46, ay: 0.26, fx: 0.19, fy: 0.27, px: 2.3, py: 0.2 },
   { rgb: '255,170,60', ax: 0.4, ay: 0.32, fx: 0.29, fy: 0.21, px: 4.1, py: 2.6 },
   { rgb: '130,90,255', ax: 0.42, ay: 0.28, fx: 0.17, fy: 0.35, px: 1.2, py: 4.4 },
 ]
 
-const paintLights = (ctx: Context, t: number): void => {
+const WARM: Blob[] = [
+  { rgb: '255,90,40', ax: 0.44, ay: 0.3, fx: 0.23, fy: 0.31, px: 3.1, py: 1.1 },
+  { rgb: '255,200,60', ax: 0.46, ay: 0.26, fx: 0.19, fy: 0.27, px: 0.4, py: 0.2 },
+  { rgb: '255,50,110', ax: 0.4, ay: 0.32, fx: 0.29, fy: 0.21, px: 5.2, py: 2.6 },
+  { rgb: '120,255,140', ax: 0.42, ay: 0.28, fx: 0.17, fy: 0.35, px: 2.2, py: 4.4 },
+]
+
+const paintBlobs = (ctx: Context, t: number, blobs: Blob[]): void => {
   ctx.fillStyle = '#07060c'
   ctx.fillRect(0, 0, SCENE_W, SCENE_H)
   ctx.save()
   ctx.globalCompositeOperation = 'lighter'
-  for (const b of BLOBS) {
+  for (const b of blobs) {
     const x = SCENE_W * (0.5 + b.ax * Math.sin(t * b.fx * Math.PI * 2 + b.px))
     const y = SCENE_H * (0.5 + b.ay * Math.sin(t * b.fy * Math.PI * 2 + b.py))
     const g = ctx.createRadialGradient(x, y, 0, x, y, SCENE_H * 0.62)
@@ -161,48 +167,164 @@ const paintLights = (ctx: Context, t: number): void => {
   ctx.restore()
 }
 
-const paintVideo = (ctx: Context, t: number): void => {
-  if (t < DUSK_END) paintDusk(ctx, t)
-  else if (t < CITY_END) paintCity(ctx, t - DUSK_END)
-  else paintLights(ctx, t - CITY_END)
-}
-
-const captionAt = (t: number): { text: string; opacity: number } | null => {
-  for (const [line, from, to] of CAPTIONS) {
-    if (t < from - FADE || t > to + FADE) continue
-    return {
-      text: VIDEO_COPY[lang][line],
-      opacity: Math.min(ramp(t, from - FADE, from), 1 - ramp(t, to, to + FADE)),
-    }
+const windowed = (ctx: Context, t: number, paint: (ctx: Context) => void): void => {
+  const grow = ramp(t, ...FULLSCREEN)
+  if (grow >= 1) {
+    paint(ctx)
+    return
   }
-  return null
+  const w = SCENE_W * (0.64 + 0.36 * grow)
+  const h = SCENE_H * (0.64 + 0.36 * grow)
+  const x = (SCENE_W - w) / 2
+  const y = (SCENE_H - h) * 0.32
+  ctx.fillStyle = '#121216'
+  ctx.fillRect(0, 0, SCENE_W, SCENE_H)
+  const full = new OffscreenCanvas(SCENE_W, SCENE_H)
+  paint(context(full))
+  ctx.drawImage(full, x, y, w, h)
+  const bar = y + h + 22
+  ctx.globalAlpha = 1 - grow
+  ctx.fillStyle = 'rgba(255,255,255,0.22)'
+  ctx.fillRect(x, bar, w, 8)
+  ctx.fillStyle = 'rgba(255,255,255,0.85)'
+  ctx.fillRect(x, bar, w * 0.34, 8)
+  ctx.fillStyle = 'rgba(255,255,255,0.16)'
+  ctx.fillRect(x, bar + 40, w * 0.46, 26)
+  ctx.fillRect(x, bar + 80, w * 0.28, 20)
+  ctx.globalAlpha = 1
 }
 
-interface Lights {
+type Layout = 'hero' | 'two' | 'three' | 'four'
+type Paint = (ctx: Context, t: number) => void
+
+interface Camera {
+  scale: number
+  x: number
+}
+
+interface Cut {
+  from: number
+  to: number
+  layout: Layout
+  preset: PresetKey
+  paint: Paint
+  camera: (t: number, length: number) => Camera
+  lights: (t: number) => number
+}
+
+interface Cue {
+  from: number
+  to: number
+  caption: Caption
+}
+
+const always = (): number => 1
+
+const push =
+  (dir: number) =>
+  (t: number, length: number): Camera => ({
+    scale: 1 + (0.04 * t) / length,
+    x: (dir * 14 * t) / length,
+  })
+
+const MONTAGE_PAINTS: Paint[] = [
+  (ctx, t) => crop(ctx, city, 1.3, 0.12 + (0.32 * t) / MONTAGE, 0.6),
+  (ctx, t) => paintBlobs(ctx, 6 + t * 1.8, COOL),
+  (ctx, t) =>
+    crop(ctx, dusk, 1.3, 0.72 - (0.3 * t) / MONTAGE, 0.42, 'hue-rotate(150deg) saturate(1.15)'),
+  (ctx, t) => paintBlobs(ctx, 2 + t * 1.8, WARM),
+]
+
+const LAYOUT_ORDER: Layout[] = ['two', 'three', 'four']
+
+const timeline = (): { cuts: Cut[]; cues: Cue[]; length: number } => {
+  const cuts: Cut[] = []
+  const cues: Cue[] = []
+  let at = 0
+  const add = (length: number, cut: Omit<Cut, 'from' | 'to'>): void => {
+    cuts.push({ ...cut, from: at, to: at + length })
+    at += length
+  }
+  const copy = VIDEO_COPY[lang]
+  const swap = LIGHTS_ON[0] + 0.1
+  cues.push(
+    { from: 0, to: swap, caption: [copy.intro, ''] },
+    { from: swap, to: HOOK, caption: [copy.spill, ''] },
+  )
+  add(HOOK, {
+    layout: 'hero',
+    preset: 'recommended',
+    paint: (ctx, t) =>
+      windowed(ctx, t, (target) => crop(target, dusk, 1.2, 0.25 + 0.25 * ease(t / HOOK), 0.45)),
+    camera: (t) => ({ scale: 1.24 - 0.24 * ramp(t, LIGHTS_ON[0], 2.2), x: 0 }),
+    lights: (t) => ramp(t, ...LIGHTS_ON),
+  })
+  cues.push({ from: at, to: at + MONTAGE * MONTAGE_PAINTS.length, caption: [copy.follow, ''] })
+  MONTAGE_PAINTS.forEach((paint, i) => {
+    add(MONTAGE, {
+      layout: 'hero',
+      preset: 'recommended',
+      paint,
+      camera: push(i % 2 ? -1 : 1),
+      lights: always,
+    })
+  })
+  LAYOUT_ORDER.forEach((layout, i) => {
+    const caption = LAYOUT_COPY[lang][i]
+    if (caption) cues.push({ from: at, to: at + STEP, caption })
+    add(STEP, {
+      layout,
+      preset: 'recommended',
+      paint: (ctx, t) => crop(ctx, city, 1.25, 0.1 + (0.5 * (i * STEP + t)) / (STEP * 3), 0.6),
+      camera: push(i % 2 ? 1 : -1),
+      lights: always,
+    })
+  })
+  PRESET_KEYS.forEach((preset, i) => {
+    const name = PRESET_MESSAGE[preset]
+    cues.push({ from: at, to: at + STEP, caption: [message(name), message(`${name}Hint`)] })
+    add(STEP, {
+      layout: 'hero',
+      preset,
+      paint: (ctx, t) => crop(ctx, dusk, 1.2, 0.2 + (0.4 * (i * STEP + t)) / (STEP * 3), 0.45),
+      camera: push(i % 2 ? -1 : 1),
+      lights: always,
+    })
+  })
+  return { cuts, cues, length: at + END }
+}
+
+interface Screen {
+  ctx: Context
+  offset: number
   back: HTMLElement
   desk: HTMLElement
 }
 
-const build = () => {
-  const root = document.getElementById('root')
-  if (!root) throw new Error('root missing')
-  const left = monitorShell(500)
-  const center = monitorShell(620)
-  const right = monitorShell(500)
-  left.wrap.classList.add('turn-left')
-  right.wrap.classList.add('turn-right')
-  const stage = element('div', 'stage', left.wrap, center.wrap, right.wrap)
-  const caption = element('h1', 'caption')
-  const logo = document.createElement('img')
-  logo.src = 'icon-128.png'
-  const end = element(
-    'div',
-    'end',
-    element('div', 'end-title', logo, element('span', '', 'Spillover')),
-    element('p', '', VIDEO_COPY[lang].tagline),
-  )
-  root.append(element('div', 'desk'), stage, caption, end)
-  const lights = [left, center, right].map(({ canvas }): Lights => {
+interface Rig {
+  group: HTMLElement
+  screens: Screen[]
+}
+
+const RIGS: Record<Layout, { offsets: number[]; widths: number[]; angled: boolean }> = {
+  hero: { offsets: [-1, 0, 1], widths: [500, 620, 500], angled: true },
+  two: { offsets: [0, 1], widths: [660, 660], angled: false },
+  three: { offsets: [-1, 0, 1], widths: [580, 580, 580], angled: false },
+  four: { offsets: [-1, 0, 1, 2], widths: [420, 420, 420, 420], angled: false },
+}
+
+const buildRig = (camera: HTMLElement, layout: Layout): Rig => {
+  const spec = RIGS[layout]
+  const shells = spec.offsets.map((offset, i) => {
+    const shell = monitorShell(spec.widths[i] ?? 500)
+    if (spec.angled && offset < 0) shell.wrap.classList.add('turn-left')
+    if (spec.angled && offset > 0) shell.wrap.classList.add('turn-right')
+    return { offset, ...shell }
+  })
+  const stage = element('div', spec.angled ? 'stage' : 'flat', ...shells.map((s) => s.wrap))
+  const group = element('div', 'rig', stage)
+  camera.append(group)
+  const screens = shells.map(({ offset, canvas }): Screen => {
     const box = canvas.getBoundingClientRect()
     const x = box.left + box.width / 2
     const back = wallLight(
@@ -212,11 +334,45 @@ const build = () => {
       box.height * 1.9,
       'transparent',
     )
-    const desk = wallLight(x, 838, box.width * 1.7, 150, 'transparent')
-    root.prepend(back, desk)
-    return { back, desk }
+    const desk = wallLight(x, DESK_Y + 40, box.width * 1.7, 150, 'transparent')
+    group.prepend(back, desk)
+    return { ctx: context(canvas), offset, back, desk }
   })
-  return { left, center, right, caption, end, lights }
+  group.style.display = 'none'
+  return { group, screens }
+}
+
+const frameColor = ({ pixels }: Frame): [number, number, number] => {
+  const sum = [0, 0, 0]
+  for (let i = 0; i < pixels.length; i += 4) {
+    sum[0] = (sum[0] ?? 0) + (pixels[i] ?? 0)
+    sum[1] = (sum[1] ?? 0) + (pixels[i + 1] ?? 0)
+    sum[2] = (sum[2] ?? 0) + (pixels[i + 2] ?? 0)
+  }
+  const n = pixels.length / 4
+  return [
+    Math.round((sum[0] ?? 0) / n),
+    Math.round((sum[1] ?? 0) / n),
+    Math.round((sum[2] ?? 0) / n),
+  ]
+}
+
+const build = () => {
+  const root = document.getElementById('root')
+  if (!root) throw new Error('root missing')
+  const camera = element('div', 'camera', element('div', 'desk'))
+  const title = element('h1', '')
+  const sub = element('p', '')
+  const caption = element('div', 'caption', title, sub)
+  const logo = document.createElement('img')
+  logo.src = 'icon-128.png'
+  const endTitle = element('div', 'end-title', logo, element('span', '', 'Spillover'))
+  const end = element('div', 'end', endTitle, element('p', '', VIDEO_COPY[lang].tagline))
+  root.append(camera, caption, end)
+  const rigs = Object.fromEntries(
+    (Object.keys(RIGS) as Layout[]).map((layout) => [layout, buildRig(camera, layout)]),
+  ) as Record<Layout, Rig>
+  return { camera, caption, title, sub, end, endTitle, rigs }
 }
 
 const main = async () => {
@@ -224,55 +380,88 @@ const main = async () => {
   await document.fonts.ready
   document.documentElement.lang = lang
   const view = build()
+  const { cuts, cues, length } = timeline()
+  const endAt = cuts.at(-1)?.to ?? 0
   const video = new OffscreenCanvas(SCENE_W, SCENE_H)
   const videoCtx = context(video)
-  const screens = [view.left.canvas, view.center.canvas, view.right.canvas].map(context)
-  let glows: [Glow, Glow] | null = null
+  let glows: Map<string, Glow> | null = null
+  let shown: Rig | null = null
 
   const renderFrame = async (n: number): Promise<void> => {
     const t = n / FPS
-    paintVideo(videoCtx, t)
+    const cut = cuts.find((c) => t < c.to) ?? cuts.at(-1)
+    if (!cut) return
+    const local = t - cut.from
+    cut.paint(videoCtx, local)
     const frame = sampleFrame(video)
-    glows ??= [
-      new Glow({ x: -SCENE_W, y: 0, w: SCENE_W, h: SCENE_H }, frame, DEFAULTS),
-      new Glow({ x: SCENE_W, y: 0, w: SCENE_W, h: SCENE_H }, frame, DEFAULTS),
-    ]
-    for (const glow of glows) glow.update(frame)
-    const on = ramp(t, 1.9, 2.7)
-    const [leftCtx, centerCtx, rightCtx] = screens
-    if (!leftCtx || !centerCtx || !rightCtx) return
-    centerCtx.drawImage(video, 0, 0, view.center.canvas.width, view.center.canvas.height)
-    const sides: [Context, Glow][] = [
-      [leftCtx, glows[0]],
-      [rightCtx, glows[1]],
-    ]
-    for (const [ctx, glow] of sides) {
-      ctx.globalAlpha = 1
-      ctx.fillStyle = '#050507'
-      ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height)
-      ctx.globalAlpha = on
-      ctx.drawImage(glow.layer, 0, 0, ctx.canvas.width, ctx.canvas.height)
-      ctx.globalAlpha = 1
+    glows ??= new Map(
+      PRESET_KEYS.flatMap((preset) =>
+        OFFSETS.map((offset): [string, Glow] => [
+          `${preset}:${offset}`,
+          new Glow({ x: offset * SCENE_W, y: 0, w: SCENE_W, h: SCENE_H }, frame, {
+            ...DEFAULTS,
+            ...PRESETS[preset],
+          }),
+        ]),
+      ),
+    )
+    for (const glow of glows.values()) glow.update(frame)
+
+    const rig = view.rigs[cut.layout]
+    if (shown !== rig) {
+      if (shown) shown.group.style.display = 'none'
+      rig.group.style.display = ''
+      shown = rig
     }
-    const colors = [
-      { color: averageColor(glows[0].layer), back: 0.7 * on, desk: 0.4 * on },
-      { color: averageColor(view.center.canvas), back: 0.35, desk: 0.28 },
-      { color: averageColor(glows[1].layer), back: 0.7 * on, desk: 0.4 * on },
-    ]
-    colors.forEach(({ color, back, desk }, i) => {
-      const light = view.lights[i]
-      if (!light) return
-      light.back.style.background = lightBackground(rgba(color, back))
-      light.desk.style.background = lightBackground(rgba(color, desk))
-    })
-    const caption = captionAt(t)
-    view.caption.textContent = caption?.text ?? ''
-    view.caption.style.opacity = String(caption?.opacity ?? 0)
-    view.end.style.opacity = String(ramp(t, 19, 19.9))
+    const on = cut.lights(t)
+    const center = frameColor(frame)
+    for (const screen of rig.screens) {
+      const { ctx, offset } = screen
+      const { width, height } = ctx.canvas
+      let color = center
+      let strength = 0.5
+      if (offset === 0) {
+        ctx.drawImage(video, 0, 0, width, height)
+      } else {
+        const glow = glows.get(`${cut.preset}:${offset}`)
+        ctx.globalAlpha = 1
+        ctx.fillStyle = '#050507'
+        ctx.fillRect(0, 0, width, height)
+        if (glow) {
+          ctx.globalAlpha = on
+          ctx.drawImage(glow.layer, 0, 0, width, height)
+          ctx.globalAlpha = 1
+          color = averageColor(glow.layer)
+        }
+        strength = on
+      }
+      screen.back.style.background = lightBackground(rgba(color, 0.7 * strength))
+      screen.desk.style.background = lightBackground(rgba(color, 0.4 * strength))
+    }
+
+    const { scale, x } = cut.camera(local, cut.to - cut.from)
+    view.camera.style.transform = `translateX(${x}px) scale(${scale})`
+
+    const cue = t < endAt ? cues.find((c) => t >= c.from && t < c.to) : undefined
+    if (cue) {
+      const fadeIn = cue.from === 0 ? 1 : ramp(t, cue.from, cue.from + CUE_FADE)
+      const fadeOut = 1 - ramp(t, cue.to - CUE_FADE, cue.to)
+      const [title, sub] = cue.caption
+      view.title.textContent = title
+      view.sub.textContent = sub
+      view.sub.hidden = !sub
+      view.caption.style.opacity = String(Math.min(fadeIn, fadeOut))
+      view.caption.style.transform = `translateY(${(1 - fadeIn) * 14}px)`
+    } else {
+      view.caption.style.opacity = '0'
+    }
+
+    view.end.style.opacity = String(ramp(t, endAt, endAt + 0.3))
+    view.endTitle.style.transform = `scale(${0.94 + 0.06 * ramp(t, endAt, endAt + 0.7)})`
     await new Promise(requestAnimationFrame)
   }
 
-  return { renderFrame, frames: FPS * DURATION, fps: FPS }
+  return { renderFrame, frames: Math.round(FPS * length), fps: FPS }
 }
 
 Object.assign(globalThis, { spillover: main() })

@@ -19,16 +19,33 @@
       }
       .caption {
         position: absolute;
-        top: 96px;
+        top: 84px;
         left: 0;
         right: 0;
-        margin: 0;
         text-align: center;
-        font-size: 64px;
-        font-weight: 700;
-        letter-spacing: -0.01em;
         z-index: 4;
         text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6);
+      }
+      .caption h1 {
+        margin: 0;
+        font-size: 68px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .caption p {
+        margin: 12px 0 0;
+        font-size: 46px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.82);
+      }
+      .camera {
+        position: absolute;
+        inset: 0;
+        transform-origin: 960px 540px;
+      }
+      .rig {
+        position: absolute;
+        inset: 0;
       }
       .stage {
         position: absolute;
@@ -40,6 +57,17 @@
         gap: 16px;
         perspective: 2800px;
         perspective-origin: 50% 30%;
+        z-index: 2;
+      }
+      .flat {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 282px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        gap: 20px;
         z-index: 2;
       }
       .turn-left {
