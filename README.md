@@ -67,6 +67,7 @@ pnpm test
 pnpm run build:dev   # dist/reload.html を開くと拡張を読み込み直す
 pnpm run package     # release/ にストア提出用の zip を作る
 pnpm run store-shots # store/screenshots/ にストア用の画像を作る
+pnpm run store-video # release/video/ にストア用の紹介動画を作る
 ```
 
 ```

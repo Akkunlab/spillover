@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #060608;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: radial-gradient(ellipse at 50% 50%, #17151e 0%, #0a090d 62%, #060608 100%);
+        font-family: 'Segoe UI', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif;
+        color: #f3f3f6;
+      }
+      .caption {
+        position: absolute;
+        top: 96px;
+        left: 0;
+        right: 0;
+        margin: 0;
+        text-align: center;
+        font-size: 64px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        z-index: 4;
+        text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6);
+      }
+      .stage {
+        position: absolute;
+        top: 334px;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+        perspective: 2800px;
+        perspective-origin: 50% 30%;
+        z-index: 2;
+      }
+      .turn-left {
+        transform-origin: 100% 50%;
+        transform: rotateY(22deg);
+      }
+      .turn-right {
+        transform-origin: 0% 50%;
+        transform: rotateY(-22deg);
+      }
+      .monitor-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .monitor {
+        width: 100%;
+        box-sizing: border-box;
+        background: #0c0c10;
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.06),
+          0 24px 60px rgba(0, 0, 0, 0.5);
+        line-height: 0;
+      }
+      .monitor canvas {
+        display: block;
+        border-radius: 3px;
+      }
+      .neck {
+        background: linear-gradient(90deg, #121217, #1d1d24, #121217);
+      }
+      .foot {
+        border-radius: 50% / 100% 100% 0 0;
+        background: linear-gradient(#24242c, #101014);
+      }
+      .desk {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 798px;
+        bottom: 0;
+        background: linear-gradient(#141319, #09090c);
+        box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.05);
+        z-index: 1;
+      }
+      .wall-light {
+        position: absolute;
+        pointer-events: none;
+        z-index: 1;
+        filter: blur(12px);
+      }
+      .end {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        z-index: 5;
+        background: #060608;
+      }
+      .end-title {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        font-size: 112px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .end-title img {
+        width: 132px;
+        height: 132px;
+      }
+      .end p {
+        margin: 0;
+        font-size: 44px;
+        color: rgba(255, 255, 255, 0.78);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="video.js"></script>
+  </body>
+</html>

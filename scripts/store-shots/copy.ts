@@ -44,3 +44,20 @@ export const LAYOUT_COPY: Record<Lang, Caption[]> = {
     ['モニター 4 枚', '外側まで光が続く'],
   ],
 }
+
+export type VideoLine = 'intro' | 'spill' | 'follow' | 'tagline'
+
+export const VIDEO_COPY: Record<Lang, Record<VideoLine, string>> = {
+  en: {
+    intro: 'Fullscreen a video',
+    spill: 'and its light spills onto the monitors around it',
+    follow: 'The light changes color with every scene',
+    tagline: 'A free Chrome extension',
+  },
+  ja: {
+    intro: '動画を全画面にすると',
+    spill: '光がまわりのモニターへ広がる',
+    follow: '場面に合わせて光の色も変わる',
+    tagline: '無料の Chrome 拡張機能',
+  },
+}
