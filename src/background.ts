@@ -9,35 +9,41 @@ import {
   type Settings,
   saveSettings,
 } from './settings'
+import { SITE_PATTERNS } from './sites'
 
 interface Session {
   tabId: number | null
-  windowIds: number[]
+  windows: Record<string, number>
 }
 
 const SESSION_KEY = 'session'
-const YOUTUBE = 'https://www.youtube.com/*'
-const RELAYOUT_DELAY_MS = 400
+const SYNC_DELAY_MS = 300
+const EMPTY: Session = { tabId: null, windows: {} }
 
 let queue: Promise<void> = Promise.resolve()
-let relayoutTimer: ReturnType<typeof setTimeout> | undefined
+let syncTimer: ReturnType<typeof setTimeout> | undefined
 
 const enqueue = (task: () => Promise<void>): void => {
   queue = queue.then(task).catch((err: unknown) => console.warn('[spillover]', err))
 }
 
 const loadSession = async (): Promise<Session> => {
-  const stored = (await chrome.storage.session.get(SESSION_KEY))[SESSION_KEY] as Session | undefined
-  return stored ?? { tabId: null, windowIds: [] }
+  const stored = (await chrome.storage.session.get(SESSION_KEY))[SESSION_KEY] as
+    | Partial<Session>
+    | undefined
+  return { tabId: stored?.tabId ?? null, windows: stored?.windows ?? {} }
 }
 
 const saveSession = (session: Session): Promise<void> =>
   chrome.storage.session.set({ [SESSION_KEY]: session })
 
+const closeWindows = (ids: number[]): Promise<unknown> =>
+  Promise.all(ids.map((id) => chrome.windows.remove(id).catch(() => {})))
+
 const closeAll = async (): Promise<void> => {
-  const { windowIds } = await loadSession()
-  await saveSession({ tabId: null, windowIds: [] })
-  await Promise.all(windowIds.map((id) => chrome.windows.remove(id).catch(() => {})))
+  const { windows } = await loadSession()
+  await saveSession(EMPTY)
+  await closeWindows(Object.values(windows))
 }
 
 const toRect = (b: { left: number; top: number; width: number; height: number }): Rect => ({
@@ -50,10 +56,37 @@ const toRect = (b: { left: number; top: number; width: number; height: number })
 const currentDisplays = async (): Promise<Display[]> =>
   (await chrome.system.display.getInfo()).map((d) => ({ id: d.id, bounds: toRect(d.bounds) }))
 
-const openFor = async (tab: chrome.tabs.Tab): Promise<void> => {
-  await closeAll()
+const openGlow = async (tabId: number, target: Display, main: Display): Promise<number | null> => {
+  const params = new URLSearchParams({
+    tab: String(tabId),
+    view: toParam(target.bounds),
+    main: toParam(main.bounds),
+  })
+  const created = await chrome.windows.create({
+    url: chrome.runtime.getURL(`glow.html?${params}`),
+    type: 'popup',
+    focused: false,
+    left: target.bounds.x,
+    top: target.bounds.y,
+    width: target.bounds.w,
+    height: target.bounds.h,
+  })
+  if (created?.id === undefined) return null
+  await chrome.windows.update(created.id, { state: 'fullscreen' })
+  return created.id
+}
+
+const syncWindows = async (tabId: number): Promise<void> => {
   const settings = await loadSettings()
-  if (!settings.enabled || tab.id === undefined) return
+  const session = await loadSession()
+  const owned = session.tabId === tabId ? session.windows : {}
+  if (session.tabId !== tabId) await closeWindows(Object.values(session.windows))
+  if (!settings.enabled) {
+    await closeWindows(Object.values(owned))
+    await saveSession(EMPTY)
+    return
+  }
+  const tab = await chrome.tabs.get(tabId)
   const win = await chrome.windows.get(tab.windowId)
   const displays = await currentDisplays()
   const main = displayFor(displays, {
@@ -70,30 +103,25 @@ const openFor = async (tab: chrome.tabs.Tab): Promise<void> => {
     settings.reach,
     await loadDisabledDisplays(),
   )
-  const session: Session = { tabId: tab.id, windowIds: [] }
+  const wanted = new Set(targets.map((d) => d.id))
+  const windows: Record<string, number> = {}
+  const stale: number[] = []
+  for (const [displayId, windowId] of Object.entries(owned)) {
+    if (wanted.has(displayId)) windows[displayId] = windowId
+    else stale.push(windowId)
+  }
+  await saveSession({ tabId, windows })
+  await closeWindows(stale)
+  let opened = false
   for (const target of targets) {
-    const params = new URLSearchParams({
-      tab: String(tab.id),
-      view: toParam(target.bounds),
-      main: toParam(main.bounds),
-    })
-    const created = await chrome.windows.create({
-      url: chrome.runtime.getURL(`glow.html?${params}`),
-      type: 'popup',
-      focused: false,
-      left: target.bounds.x,
-      top: target.bounds.y,
-      width: target.bounds.w,
-      height: target.bounds.h,
-    })
-    if (created?.id === undefined) continue
-    session.windowIds.push(created.id)
-    await saveSession(session)
-    await chrome.windows.update(created.id, { state: 'fullscreen' })
+    if (windows[target.id] !== undefined) continue
+    const id = await openGlow(tabId, target, main)
+    if (id === null) continue
+    windows[target.id] = id
+    opened = true
+    await saveSession({ tabId, windows })
   }
-  if (session.windowIds.length > 0) {
-    await chrome.windows.update(tab.windowId, { focused: true })
-  }
+  if (opened) await chrome.windows.update(tab.windowId, { focused: true })
 }
 
 const closeFor = async (tabId: number | undefined): Promise<void> => {
@@ -102,7 +130,7 @@ const closeFor = async (tabId: number | undefined): Promise<void> => {
 }
 
 const resyncTabs = async (): Promise<void> => {
-  const tabs = await chrome.tabs.query({ url: YOUTUBE })
+  const tabs = await chrome.tabs.query({ url: SITE_PATTERNS })
   await Promise.all(
     tabs.map((tab) =>
       tab.id === undefined
@@ -112,16 +140,16 @@ const resyncTabs = async (): Promise<void> => {
   )
 }
 
-const relayout = (): void => {
-  clearTimeout(relayoutTimer)
-  relayoutTimer = setTimeout(() => {
+const scheduleSync = (rebuild: boolean): void => {
+  clearTimeout(syncTimer)
+  syncTimer = setTimeout(() => {
     enqueue(async () => {
       const { tabId } = await loadSession()
       if (tabId === null) return
-      await closeAll()
-      await chrome.tabs.sendMessage(tabId, { type: 'resync' }).catch(() => {})
+      if (rebuild) await closeAll()
+      await syncWindows(tabId)
     })
-  }, RELAYOUT_DELAY_MS)
+  }, SYNC_DELAY_MS)
 }
 
 const showState = (settings: Settings): void => {
@@ -131,9 +159,9 @@ const showState = (settings: Settings): void => {
 
 chrome.runtime.onMessage.addListener((message: unknown, sender) => {
   if (!isRuntimeMessage(message)) return
-  const tab = sender.tab
-  if (message.type === 'enter' && tab) enqueue(() => openFor(tab))
-  if (message.type === 'exit' && tab) enqueue(() => closeFor(tab.id))
+  const tabId = sender.tab?.id
+  if (message.type === 'enter' && tabId !== undefined) enqueue(() => syncWindows(tabId))
+  if (message.type === 'exit') enqueue(() => closeFor(tabId))
   if (message.type === 'stop') enqueue(closeAll)
 })
 
@@ -144,15 +172,15 @@ onSettingsChanged((settings, previous) => {
   } else if (previous && !previous.enabled) {
     enqueue(resyncTabs)
   } else if (previous?.reach !== settings.reach) {
-    relayout()
+    scheduleSync(false)
   }
 })
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && changes[DISABLED_DISPLAYS_KEY]) relayout()
+  if (area === 'local' && changes[DISABLED_DISPLAYS_KEY]) scheduleSync(false)
 })
 
-chrome.system.display.onDisplayChanged.addListener(relayout)
+chrome.system.display.onDisplayChanged.addListener(() => scheduleSync(true))
 
 chrome.commands.onCommand.addListener((command) => {
   if (command !== 'toggle') return
@@ -165,14 +193,17 @@ chrome.commands.onCommand.addListener((command) => {
 chrome.windows.onRemoved.addListener((windowId) => {
   enqueue(async () => {
     const session = await loadSession()
-    if (!session.windowIds.includes(windowId)) return
-    await saveSession({ ...session, windowIds: session.windowIds.filter((id) => id !== windowId) })
+    const entry = Object.entries(session.windows).find(([, id]) => id === windowId)
+    if (!entry) return
+    const windows = { ...session.windows }
+    delete windows[entry[0]]
+    await saveSession({ ...session, windows })
   })
 })
 
 chrome.runtime.onInstalled.addListener(() => {
   enqueue(async () => {
-    const tabs = await chrome.tabs.query({ url: YOUTUBE })
+    const tabs = await chrome.tabs.query({ url: SITE_PATTERNS })
     await Promise.all(
       tabs.map((tab) =>
         tab.id === undefined
