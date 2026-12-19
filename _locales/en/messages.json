@@ -1,0 +1,14 @@
+{
+  "name": {
+    "message": "Spillover: Multi-Monitor Video Glow"
+  },
+  "shortName": {
+    "message": "Spillover"
+  },
+  "description": {
+    "message": "Fullscreen a YouTube video and its light spills over onto your other monitors."
+  },
+  "commandToggle": {
+    "message": "Turn the light on or off"
+  }
+}

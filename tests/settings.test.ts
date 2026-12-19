@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest'
+import { DEFAULTS, normalize, RANGES } from '../src/settings'
+
+describe('normalize', () => {
+  it('returns the defaults for missing or broken input', () => {
+    expect(normalize(undefined)).toEqual(DEFAULTS)
+    expect(normalize('nope')).toEqual(DEFAULTS)
+    expect(normalize({ reach: 'far', fps: Number.NaN })).toEqual(DEFAULTS)
+  })
+
+  it('clamps numbers into their range', () => {
+    const settings = normalize({ reach: 99, blur: -5 })
+    expect(settings.reach).toBe(3)
+    expect(settings.blur).toBe(0)
+  })
+
+  it('accepts only the offered frame rates', () => {
+    expect(normalize({ fps: 60 }).fps).toBe(60)
+    expect(normalize({ fps: 165 }).fps).toBe(DEFAULTS.fps)
+  })
+
+  it('keeps every default inside its own range', () => {
+    for (const spec of RANGES) {
+      expect(DEFAULTS[spec.key]).toBeGreaterThanOrEqual(spec.min)
+      expect(DEFAULTS[spec.key]).toBeLessThanOrEqual(spec.max)
+    }
+  })
+})

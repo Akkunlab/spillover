@@ -1,0 +1,14 @@
+{
+  "name": {
+    "message": "Spillover：となりのモニターまで光る動画"
+  },
+  "shortName": {
+    "message": "Spillover"
+  },
+  "description": {
+    "message": "YouTube を全画面にすると、動画の光がまわりのモニターまではみ出す。"
+  },
+  "commandToggle": {
+    "message": "光のオン / オフ"
+  }
+}
