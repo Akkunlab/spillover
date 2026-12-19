@@ -21,19 +21,16 @@
     "message": "Light up"
   },
   "statusOn": {
-    "message": "When a video goes fullscreen, the monitors around it light up."
+    "message": "Monitors around a fullscreen video light up."
   },
   "statusOff": {
-    "message": "Off. The monitors stay dark even in fullscreen."
-  },
-  "autosave": {
-    "message": "Changes apply right away and are saved automatically."
+    "message": "Off. Fullscreen videos won't light anything."
   },
   "sectionDisplays": {
     "message": "Monitors"
   },
   "displaysHint": {
-    "message": "Select a monitor to turn its light on or off."
+    "message": "Select a monitor to turn it on or off."
   },
   "displayVideo": {
     "message": "Video"
@@ -56,7 +53,7 @@
     }
   },
   "displayVideoName": {
-    "message": "Monitor $NUMBER$: shows the video",
+    "message": "Monitor $NUMBER$ (video)",
     "placeholders": {
       "number": {
         "content": "$1"
@@ -64,19 +61,19 @@
     }
   },
   "displayActionOff": {
-    "message": "Select to turn it off"
+    "message": "Select to turn off"
   },
   "displayActionOn": {
-    "message": "Select to turn it on"
+    "message": "Select to turn on"
   },
   "displayActionFar": {
     "message": "Increase the reach to light it"
   },
   "noOtherDisplays": {
-    "message": "No other monitor was found. Connect two or more monitors to use the light."
+    "message": "Connect a second monitor to use the light."
   },
   "noLitDisplays": {
-    "message": "No monitor will light up. Turn a monitor on above, or increase the reach under Fine-tune."
+    "message": "No monitor will light up. Try a longer reach."
   },
   "sectionStrength": {
     "message": "Strength"
@@ -85,22 +82,22 @@
     "message": "Subtle"
   },
   "presetSubtleHint": {
-    "message": "A soft glow close to the video"
+    "message": "Soft, close to the video"
   },
   "presetRecommended": {
     "message": "Recommended"
   },
   "presetRecommendedHint": {
-    "message": "Spreads naturally onto the next monitors"
+    "message": "Spreads to the next monitors"
   },
   "presetVivid": {
     "message": "Vivid"
   },
   "presetVividHint": {
-    "message": "Reaches far with rich color"
+    "message": "Far-reaching, rich color"
   },
   "presetCustom": {
-    "message": "Using your own values from Fine-tune."
+    "message": "Using your fine-tuned values."
   },
   "fineTune": {
     "message": "Fine-tune"
@@ -124,10 +121,10 @@
     "message": "Far"
   },
   "reachHint": {
-    "message": "How far the light travels, measured in video widths."
+    "message": "In video widths"
   },
   "fade": {
-    "message": "Fade-out"
+    "message": "Fade"
   },
   "fadeLow": {
     "message": "Sharp"
@@ -136,7 +133,7 @@
     "message": "Gradual"
   },
   "fadeHint": {
-    "message": "How gently the light dims toward its far end."
+    "message": "How gently the light fades out"
   },
   "blur": {
     "message": "Softness"
@@ -146,9 +143,6 @@
   },
   "blurHigh": {
     "message": "Soft"
-  },
-  "blurHint": {
-    "message": "How much the light is blurred."
   },
   "edgeWidth": {
     "message": "Color sampling"
@@ -160,7 +154,7 @@
     "message": "Further in"
   },
   "edgeWidthHint": {
-    "message": "How far into the picture the colors are taken from."
+    "message": "How far in from the edge colors come from"
   },
   "brightness": {
     "message": "Brightness"
@@ -190,19 +184,19 @@
     "message": "Gentle"
   },
   "smoothingHint": {
-    "message": "Gentler changes flicker less when the scene cuts."
+    "message": "Gentle flickers less at scene cuts"
   },
   "fps": {
-    "message": "Light updates per second"
+    "message": "Updates per second"
   },
   "fpsHint": {
-    "message": "30 is recommended. At 60 the video may stutter."
+    "message": "30 recommended. 60 may stutter the video."
   },
   "trimBars": {
     "message": "Ignore black bars"
   },
   "trimBarsHint": {
-    "message": "Use the picture's colors instead of the black bars above, below or beside it."
+    "message": "Skip letterbox bars when picking colors"
   },
   "valueTimes": {
     "message": "$VALUE$×",
@@ -213,7 +207,7 @@
     }
   },
   "shortcut": {
-    "message": "Turn on or off anytime with $KEY$",
+    "message": "$KEY$: on / off",
     "placeholders": {
       "key": {
         "content": "$1"
@@ -221,16 +215,16 @@
     }
   },
   "shortcutNone": {
-    "message": "No on / off shortcut is set."
+    "message": "No on / off shortcut"
   },
   "shortcutChange": {
-    "message": "Change shortcut"
+    "message": "Change"
   },
   "reset": {
-    "message": "Restore defaults"
+    "message": "Reset"
   },
   "resetDone": {
-    "message": "Defaults restored."
+    "message": "Reset."
   },
   "undo": {
     "message": "Undo"
