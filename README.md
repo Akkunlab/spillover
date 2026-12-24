@@ -8,6 +8,8 @@
 
 YouTube の動画を全画面にすると映像の端の色をまわりのモニターへ広げる Chrome 拡張
 
+[**Chrome ウェブストアから追加**](https://chromewebstore.google.com/detail/ifeibponanodbnppeeffojdfjgfkfbih)
+
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Chrome Extension](https://img.shields.io/badge/Chrome-Manifest_V3-4285F4?logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
